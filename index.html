@@ -279,6 +279,19 @@ h2 .ch{display:inline-block;opacity:0;transform:translateY(62%) rotate(5deg);tra
   .nav-in{backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%)}
   .m-pane{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 }
+
+/* ── print: clean ink-on-paper, single column ── */
+@media print{
+  html[data-theme]{--bg:#fff;--ink:#000;--text:#222;--dim:#555;--edge:#999;--edge-soft:#ccc;--glassbg:none;--shadow:none;--band:none}
+  nav,.aurora,#progress,.cur-ring,.cube,.marquee,.cta,.device-area,.ring-stage,.kiosk,#copyMail,.modal,.skip{display:none!important}
+  body{overflow:visible;font-size:11pt;line-height:1.5}
+  *{animation:none!important;transition:none!important;backdrop-filter:none!important;box-shadow:none!important}
+  .reveal,h2 .ch,.m-live{opacity:1!important;transform:none!important}
+  section{break-inside:auto;padding-block:16px}
+  .card,.xrow,.stat,.chip{break-inside:avoid}
+  a{color:#000}
+  a[target="_blank"]::after{content:" (" attr(href) ")";font-size:.8em;color:#555;word-break:break-all}
+}
 </style>
 <script>
 (function(){var t=localStorage.getItem('pf-theme');if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t;document.documentElement.classList.add('js');})();
@@ -643,6 +656,8 @@ document.querySelectorAll('.count').forEach(el => {
   }), {threshold:.6});
   kio.observe(el);
 });
+// counters animate on scroll; fill final values so a print before scrolling isn't all zeros
+addEventListener('beforeprint', () => document.querySelectorAll('.count').forEach(el => { el.textContent = (+el.dataset.to).toFixed(+(el.dataset.dec||0)); }));
 
 /* tilt + magnetic (fine pointers) */
 if (finePointer && !reduced) {
