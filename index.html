@@ -294,7 +294,7 @@ h2 .ch{display:inline-block;opacity:0;transform:translateY(62%) rotate(5deg);tra
 }
 </style>
 <script>
-(function(){var t=localStorage.getItem('pf-theme');if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t;document.documentElement.classList.add('js');})();
+(function(){var t;try{t=localStorage.getItem('pf-theme')}catch(e){}if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t;document.documentElement.classList.add('js');})();
 </script>
 </head>
 <body>
@@ -578,7 +578,7 @@ syncThemeBtn();
 themeBtn.addEventListener('click', () => {
   const h = document.documentElement;
   h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('pf-theme', h.dataset.theme);
+  try { localStorage.setItem('pf-theme', h.dataset.theme); } catch (e) { /* storage blocked: theme just won't persist */ }
   syncThemeBtn();
 });
 
