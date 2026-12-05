@@ -29,8 +29,16 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] User can copy the contact email with one click and gets "Copied" feedback (button hidden without JS; failure shows "Copy failed").
 - [x] Printing the page produces a clean, light layout (print stylesheet hides aurora/3D/nav, fills counters, shows link URLs; card grids stay two-column).
 - [x] External links that open a new tab say so to screen readers (visually hidden "(opens in new tab)").
-- [ ] `<noscript>` note is not needed (page already works without JS), but the typed hero line has a static fallback when JS is off.
+- [x] Typed hero line has a static fallback when JS is off (already shipped: static "web apps." in the HTML).
 - [ ] Footer year is not hardcoded stale text. (owner: decide whether to automate)
+
+## Reliability (refresh 2026-12-05)
+- [ ] When browser storage is blocked (private mode, strict cookie settings), the page still loads with the `js` class set and the theme toggle still switches theme and updates `aria-pressed`.
+- [ ] Project cards announce that they open a dialog (`aria-haspopup="dialog"`).
+- [ ] Page behind the project modal is not reachable by screen readers while it is open (`inert`). Needs real-browser testing.
+- [ ] Mobile nav links scroll the active link into view in the horizontally scrolling nav.
+- [ ] Hero parallax and cursor ring are disabled while the modal is open.
+- [ ] Add `apple-touch-icon` and web manifest. (owner: needs PNG icon)
 
 ## Shipped
 - Dark/light theme with persisted choice
