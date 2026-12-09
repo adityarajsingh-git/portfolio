@@ -36,7 +36,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] When browser storage is blocked (private mode, strict cookie settings), the page still loads with the `js` class set and the theme toggle still switches theme and updates `aria-pressed`.
 - [x] Project cards announce that they open a dialog (`aria-haspopup="dialog"`).
 - [ ] Page behind the project modal is not reachable by screen readers while it is open (`inert`). Needs real-browser testing.
-- [ ] Mobile nav links scroll the active link into view in the horizontally scrolling nav.
+- [x] Mobile nav links scroll the active link into view in the horizontally scrolling nav (scroll-spy calls `scrollIntoView`, nearest on both axes).
 - [ ] Hero parallax and cursor ring are disabled while the modal is open.
 - [ ] Add `apple-touch-icon` and web manifest. (owner: needs PNG icon)
 
