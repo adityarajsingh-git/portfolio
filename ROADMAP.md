@@ -40,6 +40,14 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Hero parallax and cursor ring are disabled while the modal is open (already shipped: the full-screen modal overlay receives the mouse events, so hero parallax cannot fire; the ring stays visible above the modal on purpose).
 - [ ] Add `apple-touch-icon` and web manifest. (owner: needs PNG icon)
 
+## Polish (refresh 2026-12-11)
+- [ ] Scrolling back up to the hero clears the active nav link and `aria-current` (today the last section stays highlighted).
+- [ ] Clicking "Copy" repeatedly keeps "Copied" visible for a full 2 s after the last click (clear the previous reset timer).
+- [ ] The "AS_" logo scrolls back to the top of the page.
+- [ ] Project dialog content is reachable on short viewports (landscape phone): the pane scrolls instead of clipping.
+- [ ] Screen readers hear the dialog's final state ("live in production") without waiting for the typing animation.
+- [ ] Progress bar stays at 0% instead of producing an invalid width when the page is not scrollable.
+
 ## Shipped
 - Dark/light theme with persisted choice
 - Résumé download
