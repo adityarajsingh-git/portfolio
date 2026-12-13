@@ -612,8 +612,9 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 /* copy contact email */
 const copyBtn = document.getElementById('copyMail');
+let copyTimer;
 if (copyBtn) copyBtn.addEventListener('click', async () => {
-  const set = (t, s) => { copyBtn.textContent = t; document.getElementById('copyStatus').textContent = s; setTimeout(() => { copyBtn.textContent = 'Copy'; document.getElementById('copyStatus').textContent = ''; }, 2000); };
+  const set = (t, s) => { copyBtn.textContent = t; document.getElementById('copyStatus').textContent = s; clearTimeout(copyTimer); copyTimer = setTimeout(() => { copyBtn.textContent = 'Copy'; document.getElementById('copyStatus').textContent = ''; }, 2000); };
   try { await navigator.clipboard.writeText(document.querySelector('.mail').textContent); set('Copied', 'Email copied'); }
   catch (e) { set('Copy failed', 'Copy failed, select the address manually'); }
 });

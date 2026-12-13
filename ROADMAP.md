@@ -42,7 +42,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 
 ## Polish (refresh 2026-12-11)
 - [x] Scrolling back up to the hero clears the active nav link and `aria-current` (today the last section stays highlighted).
-- [ ] Clicking "Copy" repeatedly keeps "Copied" visible for a full 2 s after the last click (clear the previous reset timer).
+- [x] Clicking "Copy" repeatedly keeps "Copied" visible for a full 2 s after the last click (clear the previous reset timer).
 - [ ] The "AS_" logo scrolls back to the top of the page.
 - [ ] Project dialog content is reachable on short viewports (landscape phone): the pane scrolls instead of clipping.
 - [ ] Screen readers hear the dialog's final state ("live in production") without waiting for the typing animation.
