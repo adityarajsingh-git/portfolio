@@ -59,6 +59,7 @@ img{max-width:100%;display:block}
 nav{position:sticky;top:12px;z-index:50;padding:0 clamp(12px,2.5vw,32px)}
 .nav-in{width:min(1000px,100%);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px clamp(14px,2.4vw,24px);border-radius:999px;background:var(--nav);border:1px solid var(--edge-soft);backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%)}
 .logo{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:1.02rem;white-space:nowrap}
+.logo:hover{color:var(--ink)}
 .logo span{color:var(--amber)}
 .nav-right{display:flex;align-items:center;gap:clamp(8px,2vw,18px)}
 .nav-links{display:flex;gap:clamp(8px,2vw,20px);font-size:clamp(.72rem,1.7vw,.88rem);flex-wrap:wrap;justify-content:flex-end}
@@ -303,7 +304,7 @@ h2 .ch{display:inline-block;opacity:0;transform:translateY(62%) rotate(5deg);tra
 <div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i></div>
 
 <nav><div class="nav-in">
-  <span class="logo">AS<i class="lc">_</i></span>
+  <a class="logo" href="#" aria-label="Back to top">AS<i class="lc">_</i></a>
   <div class="nav-right">
     <div class="nav-links" id="navLinks">
       <a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
