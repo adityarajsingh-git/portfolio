@@ -521,7 +521,8 @@ h2 .ch{display:inline-block;opacity:0;transform:translateY(62%) rotate(5deg);tra
     <div class="m-bar"><span><b id="mTitle">project</b> · shipping…</span><button class="m-close" id="mClose" aria-label="Close">×</button></div>
     <div class="m-body">
       <pre class="m-code" id="mCode"></pre>
-      <div class="m-term" id="mTerm"></div>
+      <div class="m-term" id="mTerm" aria-hidden="true"></div>
+      <p class="sr-only" id="mSr" role="status"></p>
       <div class="m-live" id="mLive">
         <div class="m-shot"><div class="bar"><i></i><i></i><i></i></div><div class="pg" id="mShotPg"></div></div>
         <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
@@ -713,6 +714,7 @@ function openShip(key){
   document.getElementById('mLink').href = d.link;
   mCode.innerHTML = ''; mTerm.innerHTML = ''; mLive.classList.remove('show');
   mShotPg.innerHTML = d.colors.map(c => `<div class="mini"><div class="mb" style="background:${c}"></div><div class="ml"></div><div class="ml s"></div></div>`).join('');
+  document.getElementById('mSr').textContent = 'Build passed, 0 errors. Live in production.';
   modal.hidden = false; document.body.style.overflow = 'hidden';
   document.getElementById('mClose').focus(); setBgInert(true);
   pane.classList.remove('enter'); void pane.offsetWidth; pane.classList.add('enter');

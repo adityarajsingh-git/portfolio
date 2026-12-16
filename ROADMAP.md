@@ -44,9 +44,10 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Scrolling back up to the hero clears the active nav link and `aria-current` (today the last section stays highlighted).
 - [x] Clicking "Copy" repeatedly keeps "Copied" visible for a full 2 s after the last click (clear the previous reset timer).
 - [x] The "AS_" logo scrolls back to the top of the page (link to `#`, labelled "Back to top").
-- [ ] Project dialog content is reachable on short viewports (landscape phone): the pane scrolls instead of clipping.
-- [ ] Screen readers hear the dialog's final state ("live in production") without waiting for the typing animation.
+- [x] Project dialog content is reachable on short viewports (landscape phone): the pane scrolls instead of clipping (already shipped: `.m-pane` has `max-height:88svh;overflow:auto`).
+- [x] Screen readers hear the dialog's final state ("live in production") without waiting for the typing animation (`role=status` sr-only line set on open; animated terminal is `aria-hidden`).
 - [ ] Progress bar stays at 0% instead of producing an invalid width when the page is not scrollable.
+- [ ] Dialog title bar (with the close button) stays pinned while the pane scrolls on short viewports.
 
 ## Shipped
 - Dark/light theme with persisted choice
