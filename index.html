@@ -603,7 +603,8 @@ if (!reduced) {
 /* progress bar */
 const bar = document.getElementById('progress');
 addEventListener('scroll', () => {
-  bar.style.width = (scrollY / (document.documentElement.scrollHeight - innerHeight) * 100).toFixed(2) + '%';
+  const max = document.documentElement.scrollHeight - innerHeight;
+  bar.style.width = (max > 0 ? Math.min(100, scrollY / max * 100) : 0).toFixed(2) + '%';
 }, {passive:true});
 
 /* reveal */
