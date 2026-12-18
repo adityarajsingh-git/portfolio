@@ -47,7 +47,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Project dialog content is reachable on short viewports (landscape phone): the pane scrolls instead of clipping (already shipped: `.m-pane` has `max-height:88svh;overflow:auto`).
 - [x] Screen readers hear the dialog's final state ("live in production") without waiting for the typing animation (`role=status` sr-only line set on open; animated terminal is `aria-hidden`).
 - [x] Progress bar stays at 0% instead of producing an invalid width when the page is not scrollable.
-- [ ] Dialog title bar (with the close button) stays pinned while the pane scrolls on short viewports.
+- [x] Dialog title bar (with the close button) stays pinned while the pane scrolls on short viewports (`position:sticky` on `.m-bar`).
 
 ## Shipped
 - Dark/light theme with persisted choice

@@ -157,7 +157,7 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .m-pane{position:relative;width:min(880px,100%);max-height:88svh;overflow:auto;background:var(--glassbg);border:1px solid var(--edge);border-radius:24px;backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);box-shadow:0 40px 100px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12);transform-origin:50% 60%}
 .m-pane.enter{animation:paneIn .55s cubic-bezier(.2,.9,.25,1.2) forwards}
 @keyframes paneIn{from{opacity:0;transform:perspective(1200px) rotateX(16deg) translateY(46px) scale(.92)}to{opacity:1;transform:none}}
-.m-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px clamp(14px,3vw,22px);border-bottom:1px solid var(--edge-soft);font-family:var(--mono);font-size:.72rem;color:var(--dim)}
+.m-bar{position:sticky;top:0;z-index:1;background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px clamp(14px,3vw,22px);border-bottom:1px solid var(--edge-soft);font-family:var(--mono);font-size:.72rem;color:var(--dim)}
 .m-bar b{color:var(--ink);font-weight:500}
 .m-close{background:none;border:1px solid var(--edge);color:var(--ink);border-radius:999px;width:30px;height:30px;cursor:pointer;font-size:1rem;line-height:1}
 .m-close:hover{border-color:var(--amber);color:var(--amber)}
