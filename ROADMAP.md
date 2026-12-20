@@ -49,6 +49,15 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Progress bar stays at 0% instead of producing an invalid width when the page is not scrollable.
 - [x] Dialog title bar (with the close button) stays pinned while the pane scrolls on short viewports (`position:sticky` on `.m-bar`).
 
+## Polish (refresh 2026-12-20)
+- [ ] User can skip the project dialog's typing/deploy animation with a "Skip" button and see the final state at once.
+- [ ] Copy-email button falls back to `execCommand('copy')` when `navigator.clipboard` is unavailable (insecure origin, old browser).
+- [ ] The dialog's screen-reader status is derived from the same data as the visual terminal lines instead of a duplicated sentence.
+- [ ] Opening a project dialog from the URL hash (`#project-sn2`) works, so a project can be linked directly.
+- [ ] Pane scroll position resets to the top when the dialog opens a different project.
+- [ ] Theme toggle follows OS colour-scheme changes while the user has not chosen a theme explicitly.
+- [ ] Light theme checked visually for the sticky dialog title bar and the print layout. (owner: needs eyes on a real browser)
+
 ## Shipped
 - Dark/light theme with persisted choice
 - Résumé download
