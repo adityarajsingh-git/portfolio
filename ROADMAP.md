@@ -50,7 +50,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Dialog title bar (with the close button) stays pinned while the pane scrolls on short viewports (`position:sticky` on `.m-bar`).
 
 ## Polish (refresh 2026-12-20)
-- [ ] User can skip the project dialog's typing/deploy animation with a "Skip" button and see the final state at once.
+- [x] User can skip the project dialog's typing/deploy animation with a "Skip" button and see the final state at once.
 - [ ] Copy-email button falls back to `execCommand('copy')` when `navigator.clipboard` is unavailable (insecure origin, old browser).
 - [ ] The dialog's screen-reader status is derived from the same data as the visual terminal lines instead of a duplicated sentence.
 - [ ] Opening a project dialog from the URL hash (`#project-sn2`) works, so a project can be linked directly.

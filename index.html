@@ -161,6 +161,9 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .m-bar b{color:var(--ink);font-weight:500}
 .m-close{background:none;border:1px solid var(--edge);color:var(--ink);border-radius:999px;width:30px;height:30px;cursor:pointer;font-size:1rem;line-height:1}
 .m-close:hover{border-color:var(--amber);color:var(--amber)}
+.m-skip{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:var(--dim);background:none;border:1px solid currentColor;border-radius:999px;padding:3px 10px;cursor:pointer}
+.m-skip:hover{color:var(--amber)}
+.m-skip[hidden]{display:none}
 .m-body{padding:clamp(14px,3vw,24px);display:grid;gap:14px}
 .m-code{background:#08090c;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:clamp(12px,2.4vw,18px);font-family:var(--mono);font-size:clamp(.62rem,1.7vw,.78rem);line-height:1.75;white-space:pre-wrap;word-break:break-word;min-height:9em;color:#c8c5bd}
 .tk-kw{color:#c792ea}.tk-fn{color:#82aaff}.tk-str{color:#c3e88d}.tk-cm{color:#5b6068;font-style:italic}
@@ -518,7 +521,7 @@ h2 .ch{display:inline-block;opacity:0;transform:translateY(62%) rotate(5deg);tra
 <div class="modal" id="shipModal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="m-back" id="mBack"></div>
   <div class="m-pane" id="mPane">
-    <div class="m-bar"><span><b id="mTitle">project</b> · shipping…</span><button class="m-close" id="mClose" aria-label="Close">×</button></div>
+    <div class="m-bar"><span><b id="mTitle">project</b> · shipping…</span><button class="m-skip" id="mSkip" type="button" hidden>Skip</button><button class="m-close" id="mClose" aria-label="Close">×</button></div>
     <div class="m-body">
       <pre class="m-code" id="mCode"></pre>
       <div class="m-term" id="mTerm" aria-hidden="true"></div>
@@ -703,9 +706,17 @@ const SHIP = {
 };
 const modal = document.getElementById('shipModal'), pane = document.getElementById('mPane'),
       mCode = document.getElementById('mCode'), mTerm = document.getElementById('mTerm'),
-      mLive = document.getElementById('mLive'), mShotPg = document.getElementById('mShotPg');
-let shipTimers = [], shipTrigger = null;
+      mLive = document.getElementById('mLive'), mSkip = document.getElementById('mSkip'), mShotPg = document.getElementById('mShotPg');
+let shipTimers = [], shipTrigger = null, shipKey = null;
+const termLines = ['$ npm run build','<span class="ok">✓ compiled — 0 errors</span>','$ deploy --prod','<span class="amberln">▲ uploading…</span>','<span class="ok">✅ live in production</span>'];
 const setBgInert = on => document.querySelectorAll('nav,main,footer').forEach(e => e.inert = on);
+function finishShip(){
+  const d = SHIP[shipKey]; if (!d) return;
+  clearShip(); mCode.innerHTML = '';
+  d.tokens.forEach(([c,t]) => { const s = document.createElement('span'); if(c) s.className = c; s.textContent = t; mCode.appendChild(s); });
+  mTerm.innerHTML = termLines.join('<br/>'); mLive.classList.add('show');
+  if (!mSkip.hidden) { mSkip.hidden = true; if (document.activeElement === mSkip || document.activeElement === document.body) document.getElementById('mClose').focus(); }
+}
 function clearShip(){ shipTimers.forEach(clearTimeout); shipTimers = []; }
 function openShip(key){
   const d = SHIP[key]; if (!d) return;
@@ -719,11 +730,9 @@ function openShip(key){
   modal.hidden = false; document.body.style.overflow = 'hidden';
   document.getElementById('mClose').focus(); setBgInert(true);
   pane.classList.remove('enter'); void pane.offsetWidth; pane.classList.add('enter');
-  const termLines = ['$ npm run build','<span class="ok">✓ compiled — 0 errors</span>','$ deploy --prod','<span class="amberln">▲ uploading…</span>','<span class="ok">✅ live in production</span>'];
-  if (reduced) {
-    d.tokens.forEach(([c,t]) => { const s = document.createElement('span'); if(c) s.className = c; s.textContent = t; mCode.appendChild(s); });
-    mTerm.innerHTML = termLines.join('<br/>'); mLive.classList.add('show'); return;
-  }
+  shipKey = key; mSkip.hidden = true;
+  if (reduced) return finishShip();
+  mSkip.hidden = false;
   /* stage 1: type code */
   let ti = 0, ci = 0, span = null;
   (function typeCode(){
@@ -746,13 +755,14 @@ function openShip(key){
     })();
   }
   /* stage 3: live */
-  function stage3(){ shipTimers.push(setTimeout(() => mLive.classList.add('show'), 250)); }
+  function stage3(){ shipTimers.push(setTimeout(finishShip, 250)); }
 }
 function closeShip(){ clearShip(); setBgInert(false); modal.hidden = true; document.body.style.overflow = ''; if (shipTrigger) shipTrigger.focus(); shipTrigger = null; }
 document.querySelectorAll('.card.launch').forEach(c => {
   c.addEventListener('click', ev => { if (ev.target.closest('a')) return; openShip(c.dataset.project); });
   c.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openShip(c.dataset.project); } });
 });
+mSkip.addEventListener('click', finishShip);
 document.getElementById('mClose').addEventListener('click', closeShip);
 document.getElementById('mBack').addEventListener('click', closeShip);
 addEventListener('keydown', ev => {
