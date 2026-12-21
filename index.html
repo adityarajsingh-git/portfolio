@@ -621,7 +621,15 @@ const copyBtn = document.getElementById('copyMail');
 let copyTimer;
 if (copyBtn) copyBtn.addEventListener('click', async () => {
   const set = (t, s) => { copyBtn.textContent = t; document.getElementById('copyStatus').textContent = s; clearTimeout(copyTimer); copyTimer = setTimeout(() => { copyBtn.textContent = 'Copy'; document.getElementById('copyStatus').textContent = ''; }, 2000); };
-  try { await navigator.clipboard.writeText(document.querySelector('.mail').textContent); set('Copied', 'Email copied'); }
+  const mail = document.querySelector('.mail');
+  try {
+    if (navigator.clipboard) await navigator.clipboard.writeText(mail.textContent);
+    else { /* insecure origin / old browser: select the address and use the legacy command */
+      const sel = getSelection(), r = document.createRange(); r.selectNodeContents(mail); sel.removeAllRanges(); sel.addRange(r);
+      const ok = document.execCommand('copy'); sel.removeAllRanges(); if (!ok) throw 0;
+    }
+    set('Copied', 'Email copied');
+  }
   catch (e) { set('Copy failed', 'Copy failed, select the address manually'); }
 });
 
