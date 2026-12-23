@@ -710,10 +710,14 @@ if (finePointer && !reduced) {
 }
 
 /* ── SHIP-IT modal: click a project → code types → builds → deploys ── */
+/* one record per project: code tokens, terminal lines [class, text] and the final status the screen reader hears */
+const DEPLOY = [['','$ npm run build'],['ok','✓ compiled — 0 errors'],['','$ deploy --prod'],['amberln','▲ uploading…'],['ok','✅ live in production']];
 const SHIP = {
   sn2: {
     title: 'studynotion-v2 · server/src/middleware/auth.ts',
     link: 'https://github.com/adityarajsingh-git/studynotion-v2',
+    lines: DEPLOY,
+    live: 'live in production',
     colors: ['#d9a54f','#4f8dd9','#4fd98d','#c95d5d','#8d5dc9','#d97f4f'],
     tokens: [
       ['tk-cm','// who are you, and are you allowed here?\n'],
@@ -726,6 +730,8 @@ const SHIP = {
   dm: {
     title: 'dualmind-chatbot · src/App.tsx',
     link: 'https://github.com/adityarajsingh-git/dualmind-chatbot',
+    lines: DEPLOY,
+    live: 'live in production',
     colors: ['#2563eb','#16a34a','#2563eb','#16a34a','#2563eb','#16a34a'],
     tokens: [
       ['tk-cm','// one chatbot, two minds\n'],
@@ -738,13 +744,14 @@ const modal = document.getElementById('shipModal'), pane = document.getElementBy
       mCode = document.getElementById('mCode'), mTerm = document.getElementById('mTerm'),
       mLive = document.getElementById('mLive'), mSkip = document.getElementById('mSkip'), mShotPg = document.getElementById('mShotPg');
 let shipTimers = [], shipTrigger = null, shipKey = null;
-const termLines = ['$ npm run build','<span class="ok">✓ compiled — 0 errors</span>','$ deploy --prod','<span class="amberln">▲ uploading…</span>','<span class="ok">✅ live in production</span>'];
+const termLine = ([c,t]) => { const s = document.createElement('span'); if (c) s.className = c; s.textContent = t; return s; };
+const addTermLine = (l, first) => { if (!first) mTerm.appendChild(document.createElement('br')); mTerm.appendChild(termLine(l)); };
 const setBgInert = on => document.querySelectorAll('nav,main,footer').forEach(e => e.inert = on);
 function finishShip(){
   const d = SHIP[shipKey]; if (!d) return;
   clearShip(); mCode.innerHTML = '';
   d.tokens.forEach(([c,t]) => { const s = document.createElement('span'); if(c) s.className = c; s.textContent = t; mCode.appendChild(s); });
-  mTerm.innerHTML = termLines.join('<br/>'); mLive.classList.add('show');
+  mTerm.innerHTML = ''; d.lines.forEach((l,i) => addTermLine(l, !i)); mLive.classList.add('show');
   if (!mSkip.hidden) { mSkip.hidden = true; if (document.activeElement === mSkip || document.activeElement === document.body) document.getElementById('mClose').focus(); }
 }
 function clearShip(){ shipTimers.forEach(clearTimeout); shipTimers = []; }
@@ -759,8 +766,7 @@ function openShip(key){
   mShotPg.innerHTML = d.colors.map(c => `<div class="mini"><div class="mb" style="background:${c}"></div><div class="ml"></div><div class="ml s"></div></div>`).join('');
   const keys = Object.keys(SHIP), pos = keys.indexOf(key) + 1;
   document.getElementById('mPos').textContent = pos + ' / ' + keys.length;
-  /* sr status = project + final terminal line, stripped of tags and the leading symbol */
-  document.getElementById('mSr').textContent = `${d.title}, project ${pos} of ${keys.length}: ` + termLines[termLines.length - 1].replace(/<[^>]*>/g, '').replace(/^[^\p{L}\p{N}]+/u, '') + '.';
+  document.getElementById('mSr').textContent = `${d.title}, project ${pos} of ${keys.length}: ${d.live}.`;
   modal.hidden = false; document.body.style.overflow = 'hidden';
   if (wasHidden) document.getElementById('mClose').focus();
   setBgInert(true);
@@ -786,8 +792,8 @@ function openShip(key){
     let li = 0;
     (function line(){
       if (modal.hidden) return;
-      if (li >= termLines.length) return stage3();
-      mTerm.innerHTML += (li ? '<br/>' : '') + termLines[li++];
+      if (li >= d.lines.length) return stage3();
+      addTermLine(d.lines[li], !li); li++;
       shipTimers.push(setTimeout(line, 520));
     })();
   }

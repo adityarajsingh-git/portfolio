@@ -60,7 +60,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 
 ## Project dialog (refresh 2026-12-24)
 - [x] User can step between the open-source projects inside the dialog with Prev/Next buttons and the arrow keys, with a "1 / 2" position indicator; the URL hash follows.
-- [ ] Project dialog data (code tokens, terminal lines, status text) lives in one structure so the screen-reader status is built from the same lines as the visual terminal.
+- [x] Project dialog data (code tokens, terminal lines, status text) lives in one structure so the screen-reader status is built from the same lines as the visual terminal (`SHIP[key].lines` / `.live`; terminal built with DOM nodes, no innerHTML).
 - [ ] Project cards that are not clickable (Docprime, PII Interceptor) say why in text, not only via the confidential note. (owner: wording decision)
 - [ ] Contact section offers a LinkedIn/GitHub link row with the same new-tab announcement. (owner: confirm profile URLs)
 - [x] Section headings expose an anchor link (`#work`, `#skills`) on hover/focus (always faint on touch, hidden in print).
