@@ -141,6 +141,16 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert(p.url().endsWith('#skills-delivery'), 'arrow key sets hash');
   await p.click('#skTab0');
   assert(p.url().endsWith('#skills'), 'All resets hash');
+  // skills search: narrows chips, live count, empty state, Escape clears
+  await p.fill('.sk-q', 'react');
+  assert.deepEqual(await vis(), [true, false, false], 'search hides empty groups');
+  assert.equal(await p.textContent('.sk-note'), '2 skills match', 'search count');
+  await p.fill('.sk-q', 'zzzz');
+  assert((await p.textContent('.sk-note')).startsWith('No skills match'), 'search empty state');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.inputValue('.sk-q'), '', 'Escape clears the search');
+  assert.deepEqual(await vis(), [true, true, true], 'clearing restores all groups');
+  assert.equal(await p.textContent('.sk-note'), '', 'note cleared');
   const hp = await open('#skills-backend');
   assert.deepEqual(await hp.$$eval('.sk-g', g => g.map(x => !x.hidden)), [false, true, false], 'deep link selects Backend');
   assert.equal(await hp.getAttribute('#skTab2', 'aria-selected'), 'true');

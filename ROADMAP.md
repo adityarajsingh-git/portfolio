@@ -112,7 +112,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Visitor can press Ctrl/Cmd+K (or use a footer button) to open a command palette: type to filter, arrows + Enter to run. Commands: jump to a section, open a project, copy email, download résumé, toggle theme, pause animations, show shortcuts. Native `<dialog>`, listbox semantics, empty state "No matches", covered by `scripts/check.js`.
 - [x] Command palette appears in the shortcuts list and is announced to screen readers (result count via `role=status`).
 - [ ] Browser check also runs the page at 200% zoom equivalent (640px viewport, 2x text) and asserts no clipped content. (already listed above)
-- [ ] Skills chips can be searched by typing in the skills section (filter box with live count and an empty state).
+- [x] Skills chips can be searched by typing in the skills section (search box combines with the group tabs; live count via `role=status`, empty state "No skills match", Escape clears; hidden without JS and in print; covered by `scripts/check.js`).
 - [ ] Experience section has a compact timeline view for desktop (year rail) without changing the mobile collapse.
 - [ ] Project cards that are not clickable say why in text. (owner: wording)
 - [ ] Page language/RTL and `lang` attributes audited for the quoted code samples in the dialog.

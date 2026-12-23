@@ -220,7 +220,10 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .sk-tabs button:hover{color:var(--amber-t);border-color:var(--amber)}
 .sk-tabs button[aria-selected="true"],.sk-tabs button[aria-pressed="true"]{color:var(--amber-t);border-color:var(--amber);background:var(--glassbg)}
 .sk-tabs.topics{justify-content:center;margin:0 0 18px}
-.sk-g[hidden]{display:none}
+.sk-g[hidden],.chip[hidden]{display:none}
+.sk-q{display:block;width:min(320px,100%);font:inherit;font-family:var(--mono);font-size:.78rem;color:var(--ink);background:var(--glassbg);border:1px solid var(--edge);border-radius:999px;padding:8px 16px;margin:0 0 10px}
+.sk-q:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.sk-note{font-family:var(--mono);font-size:.74rem;color:var(--dim);min-height:1.2em;margin:0 0 14px}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{font-size:clamp(.78rem,1.7vw,.88rem);color:var(--ink);background:var(--glassbg);border:1px solid var(--edge-soft);backdrop-filter:blur(10px);border-radius:999px;padding:7px 16px;transition:border-color .2s,transform .2s}
 .chip:hover{border-color:rgba(217,165,79,.5);transform:translateY(-2px)}
@@ -369,7 +372,7 @@ html.still .m-live{opacity:1;transform:none;transition:none}
   header{min-height:0;padding-block:0}
   .stats{grid-template-columns:repeat(4,1fr);margin-top:20px}
   .stat{padding:10px 12px}
-  #showcase3d,.secnum,.ring-hint,.sk-tabs,.socials .btn-glow{display:none!important}
+  #showcase3d,.secnum,.ring-hint,.sk-tabs,.sk-q,.sk-note,.socials .btn-glow{display:none!important}
   .contact-card{padding:0}
   .contact-card p{margin-bottom:6px}
   .contact-card [style]{margin-top:8px!important}
@@ -825,9 +828,25 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
       tabs.appendChild(b); return b;
     });
     const slugs = ['all', ...groups.map(g => g.querySelector('.sk-h').textContent.split(/\W+/)[0].toLowerCase())];
+    let cur = 0;
+    const q = document.createElement('input'), note = document.createElement('p');
+    q.type = 'search'; q.className = 'sk-q'; q.placeholder = 'Search skills…'; q.setAttribute('aria-label', 'Search skills');
+    note.className = 'sk-note'; note.setAttribute('role', 'status');
+    tabs.after(q, note);
+    const apply = () => {
+      const t = q.value.trim().toLowerCase(); let n = 0;
+      groups.forEach((g, j) => {
+        const inTab = cur === 0 || cur === j + 1; let any = 0;
+        g.querySelectorAll('.chip').forEach(c => { const on = inTab && c.textContent.toLowerCase().includes(t); c.hidden = !on; any += on; });
+        g.hidden = !any; n += any;
+      });
+      note.textContent = n ? (t ? n + (n === 1 ? ' skill matches' : ' skills match') : '') : 'No skills match "' + q.value.trim() + '".';
+    };
+    q.addEventListener('input', apply);
+    q.addEventListener('keydown', e => { if (e.key === 'Escape' && q.value) { q.value = ''; apply(); e.stopPropagation(); } });
     const pick = (i, focus, user) => {
       btns.forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; });
-      groups.forEach((g, j) => { g.hidden = i !== 0 && i !== j + 1; });
+      cur = i; apply();
       panel.setAttribute('aria-labelledby', 'skTab' + i);
       if (focus) btns[i].focus();
       if (user) history.replaceState(history.state, '', i ? '#skills-' + slugs[i] : '#skills');
