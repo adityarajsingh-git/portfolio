@@ -79,7 +79,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [ ] Contact section has a mailto fallback message when JS is off (copy button hidden, address still selectable) and the `scripts/check.js` run covers no-JS rendering.
 - [ ] `scripts/check.js` covers light theme screenshots at 360/768/1280 widths and fails on horizontal overflow.
 - [ ] Experience entries collapse to a summary on mobile with an expand button (state announced with `aria-expanded`).
-- [ ] Skills chips can be filtered by group with a keyboard-operable tab list (Web & Mobile / Backend & Data / Delivery / All).
+- [x] Skills chips can be filtered by group with a keyboard-operable tab list (All / Web & Mobile / Backend & Data / Delivery; arrows, Home/End, hidden without JS; covered by `scripts/check.js`).
 - [ ] Print layout includes the experience bullets without the 3D ring and fits on three pages.
 
 ## Shipped

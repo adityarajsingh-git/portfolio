@@ -197,7 +197,13 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .edu{font-size:.9rem;margin-top:22px}
 .edu b{color:var(--ink);font-weight:600}
 .sk-h{font-family:var(--mono);font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin:22px 0 11px}
-.sk-h:first-of-type{margin-top:0}
+.sk-g:first-child .sk-h{margin-top:0}
+.sk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.sk-tabs[hidden]{display:none}
+.sk-tabs button{font:inherit;font-family:var(--mono);font-size:.74rem;color:var(--dim);background:none;border:1px solid var(--edge);border-radius:999px;padding:6px 14px;cursor:pointer}
+.sk-tabs button:hover{color:var(--amber);border-color:var(--amber)}
+.sk-tabs button[aria-selected="true"]{color:var(--amber);border-color:var(--amber);background:var(--glassbg)}
+.sk-g[hidden]{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{font-size:clamp(.78rem,1.7vw,.88rem);color:var(--ink);background:var(--glassbg);border:1px solid var(--edge-soft);backdrop-filter:blur(10px);border-radius:999px;padding:7px 16px;transition:border-color .2s,transform .2s}
 .chip:hover{border-color:rgba(217,165,79,.5);transform:translateY(-2px)}
@@ -509,12 +515,21 @@ html.still .m-live{opacity:1;transform:none;transition:none}
     </span>
   </div></div>
   <p class="ring-hint">two orbits, opposite spins — hover to pause</p>
+  <div class="sk-tabs" role="tablist" aria-label="Filter skills by group" hidden></div>
+  <div id="skPanel" role="tabpanel" tabindex="0" aria-label="Skills">
+  <div class="sk-g">
   <div class="sk-h">Web &amp; Mobile</div>
   <div class="chips"><span class="chip hi">React</span><span class="chip hi">React Native</span><span class="chip hi">TypeScript</span><span class="chip">JavaScript</span><span class="chip">Redux</span><span class="chip">Tailwind CSS</span><span class="chip">Android</span><span class="chip">iOS</span></div>
+  </div>
+  <div class="sk-g">
   <div class="sk-h">Backend &amp; Data</div>
   <div class="chips"><span class="chip hi">Java</span><span class="chip hi">.NET</span><span class="chip">REST APIs</span><span class="chip">MySQL</span><span class="chip">MongoDB</span></div>
+  </div>
+  <div class="sk-g">
   <div class="sk-h">Delivery</div>
   <div class="chips"><span class="chip">Git</span><span class="chip">Bitbucket</span><span class="chip">Postman</span><span class="chip">DBeaver</span><span class="chip">Jira</span><span class="chip">Vite</span><span class="chip">Webpack</span></div>
+  </div>
+  </div>
 </div></section>
 
 <section id="contact" class="reveal"><div class="wrap">
@@ -687,6 +702,34 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
   }
   catch (e) { set('Copy failed', 'Copy failed, select the address manually'); }
 });
+
+/* skills filter: tab list built from the groups (hidden in HTML, so no-JS shows everything) */
+{
+  const tabs = document.querySelector('.sk-tabs'), panel = document.getElementById('skPanel');
+  const groups = [...document.querySelectorAll('.sk-g')];
+  if (tabs && panel && groups.length) {
+    const names = ['All', ...groups.map(g => g.querySelector('.sk-h').textContent)];
+    const btns = names.map((n, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.role = 'tab'; b.id = 'skTab' + i; b.textContent = n;
+      b.setAttribute('aria-controls', 'skPanel');
+      tabs.appendChild(b); return b;
+    });
+    const pick = (i, focus) => {
+      btns.forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; });
+      groups.forEach((g, j) => { g.hidden = i !== 0 && i !== j + 1; });
+      panel.setAttribute('aria-labelledby', 'skTab' + i);
+      if (focus) btns[i].focus();
+    };
+    tabs.addEventListener('click', e => { const i = btns.indexOf(e.target.closest('button')); if (i >= 0) pick(i); });
+    tabs.addEventListener('keydown', e => {
+      const i = btns.indexOf(document.activeElement), n = btns.length;
+      const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+      if (to !== undefined) { e.preventDefault(); pick(to, true); }
+    });
+    pick(0); tabs.hidden = false;
+  }
+}
 
 /* scroll-spy */
 const links = [...document.querySelectorAll('#navLinks a')];

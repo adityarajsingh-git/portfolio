@@ -84,6 +84,36 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert(!(await rp.isVisible('#motionBtn')), 'toggle hidden under prefers-reduced-motion');
   await rp.close();
 
+  // skills filter: tabs, arrow keys, panel visibility
+  p = await open();
+  const vis = () => p.$$eval('.sk-g', g => g.map(x => !x.hidden));
+  assert.equal(await p.$$eval('.sk-tabs [role=tab]', t => t.length), 4, 'four skill tabs');
+  assert.deepEqual(await vis(), [true, true, true], 'All shows every group');
+  await p.click('#skTab2');
+  assert.deepEqual(await vis(), [false, true, false], 'Backend tab shows one group');
+  assert.equal(await p.getAttribute('#skTab2', 'aria-selected'), 'true');
+  assert.equal(await p.getAttribute('#skPanel', 'aria-labelledby'), 'skTab2');
+  await p.keyboard.press('ArrowRight');
+  assert.deepEqual(await vis(), [false, false, true], 'ArrowRight selects next tab');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'skTab3', 'focus follows');
+  await p.keyboard.press('ArrowRight');
+  assert.deepEqual(await vis(), [true, true, true], 'wraps to All');
+  await p.keyboard.press('End');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'skTab3', 'End');
+  await p.keyboard.press('Home');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'skTab0', 'Home');
+  for (const w of [320, 360]) {
+    await p.setViewportSize({ width: w, height: 800 });
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no overflow at ' + w);
+  }
+  await p.close();
+  // no JS: tabs hidden, every group visible
+  const nj = await b.newContext({ javaScriptEnabled: false }); const np = await nj.newPage();
+  await np.goto(url);
+  assert(!(await np.isVisible('.sk-tabs')), 'tabs hidden without JS');
+  assert.equal(await np.$$eval('.sk-g', g => g.filter(x => x.offsetParent).length), 3, 'all groups visible without JS');
+  await nj.close();
+
   // deep link
   p = await open('#project-sn2');
   assert(await p.isVisible('#shipModal'), 'deep link opens dialog');
