@@ -102,7 +102,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] A "Back to top" button appears after the hero is scrolled past, is keyboard reachable, respects the pause-animations setting and is hidden in print (focus moves to the logo link).
 - [x] Keyboard user can press `?` (or use the footer button) to see a short list of shortcuts (dialog arrows, Esc, theme) in an accessible native `<dialog>` that traps focus and returns it; `T` also toggles the theme. Ignored while the project dialog is open or with modifier keys.
 - [x] Section jumps from the nav and heading anchors move focus to the target section heading so screen-reader users hear where they landed.
-- [ ] Skills filter choice is reflected in the URL hash (`#skills-backend`) so a filtered view can be shared.
+- [x] Skills filter choice is reflected in the URL hash (`#skills-web`, `#skills-backend`, `#skills-delivery`; All = `#skills`) so a filtered view can be shared; deep links and hash edits select the tab and scroll to the section; covered by `scripts/check.js`.
 - [ ] Browser check also runs the page at 200% zoom equivalent (640px viewport, 2x text) and asserts no clipped content.
 - [x] Footer states when the page was last updated, taken from `document.lastModified`; hidden when the host sends no Last-Modified header (value would be "now").
 

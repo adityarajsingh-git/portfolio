@@ -133,6 +133,22 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.equal(await p.evaluate(() => document.activeElement.id), 'skTab3', 'End');
   await p.keyboard.press('Home');
   assert.equal(await p.evaluate(() => document.activeElement.id), 'skTab0', 'Home');
+  // filter choice is mirrored in the hash and restored from it
+  await p.click('#skTab2');
+  assert(p.url().endsWith('#skills-backend'), 'tab click sets hash: ' + p.url());
+  await p.keyboard.press('ArrowRight');
+  assert(p.url().endsWith('#skills-delivery'), 'arrow key sets hash');
+  await p.click('#skTab0');
+  assert(p.url().endsWith('#skills'), 'All resets hash');
+  const hp = await open('#skills-backend');
+  assert.deepEqual(await hp.$$eval('.sk-g', g => g.map(x => !x.hidden)), [false, true, false], 'deep link selects Backend');
+  assert.equal(await hp.getAttribute('#skTab2', 'aria-selected'), 'true');
+  assert(await hp.evaluate(() => document.getElementById('skills').getBoundingClientRect().top < innerHeight / 2), 'deep link scrolls to skills');
+  await hp.evaluate(() => { location.hash = '#skills-web'; });
+  assert.deepEqual(await hp.$$eval('.sk-g', g => g.map(x => !x.hidden)), [true, false, false], 'hashchange selects Web');
+  await hp.evaluate(() => { location.hash = '#skills-bogus'; });
+  assert.deepEqual(await hp.$$eval('.sk-g', g => g.map(x => !x.hidden)), [true, false, false], 'unknown slug ignored');
+  await hp.close();
   for (const w of [320, 360]) {
     await p.setViewportSize({ width: w, height: 800 });
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no overflow at ' + w);

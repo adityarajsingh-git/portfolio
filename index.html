@@ -806,19 +806,28 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
       b.setAttribute('aria-controls', 'skPanel');
       tabs.appendChild(b); return b;
     });
-    const pick = (i, focus) => {
+    const slugs = ['all', ...groups.map(g => g.querySelector('.sk-h').textContent.split(/\W+/)[0].toLowerCase())];
+    const pick = (i, focus, user) => {
       btns.forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; });
       groups.forEach((g, j) => { g.hidden = i !== 0 && i !== j + 1; });
       panel.setAttribute('aria-labelledby', 'skTab' + i);
       if (focus) btns[i].focus();
+      if (user) history.replaceState(history.state, '', i ? '#skills-' + slugs[i] : '#skills');
     };
-    tabs.addEventListener('click', e => { const i = btns.indexOf(e.target.closest('button')); if (i >= 0) pick(i); });
+    tabs.addEventListener('click', e => { const i = btns.indexOf(e.target.closest('button')); if (i >= 0) pick(i, false, true); });
     tabs.addEventListener('keydown', e => {
       const i = btns.indexOf(document.activeElement), n = btns.length;
       const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
-      if (to !== undefined) { e.preventDefault(); pick(to, true); }
+      if (to !== undefined) { e.preventDefault(); pick(to, true, true); }
     });
-    pick(0); tabs.hidden = false;
+    /* hash <-> filter: #skills-backend selects the tab (slug = first word of the group name) */
+    const fromHash = () => {
+      const m = /^#skills-(\w+)$/.exec(location.hash), i = m ? slugs.indexOf(m[1]) : -1;
+      if (i < 0) return;
+      pick(i); document.getElementById('skills').scrollIntoView();
+    };
+    addEventListener('hashchange', fromHash);
+    pick(0); tabs.hidden = false; fromHash();
   }
 }
 
