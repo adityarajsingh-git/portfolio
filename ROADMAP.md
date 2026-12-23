@@ -91,7 +91,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Interactive controls are at least 24x24 CSS px (WCAG 2.5.8) at 360px, asserted by the browser check (inline links inside paragraphs exempt).
 - [x] Sharing the link shows title and description in Open Graph / Twitter text-only cards plus JSON-LD `Person` data (image and canonical stay owner items above).
 - [x] Page stays usable at 320px with WCAG text-spacing overrides, asserted by the browser check (found and fixed a 2px nav overflow). True 200% browser zoom not emulated.
-- [ ] Off-screen sections skip rendering work (`content-visibility:auto`) without breaking anchor jumps or scroll-spy.
+- [x] Off-screen sections (work, experience, skills) skip rendering work (`content-visibility:auto`) without breaking anchor jumps or scroll-spy. Intrinsic sizes are hand-measured per breakpoint (<641, 641–1099, ≥1100) minus section padding, so jumps land as before; `#contact` is left out (last section, short; an estimate error there lands it under the nav). Guarded by `scripts/check.js` at 360/1000/1280. Follow-up: re-measure if section content changes.
 - [x] `scripts/check.js` blocks Google Fonts and asserts the hero renders with the fallback stack, no page errors and no failed requests besides fonts.
 
 - [x] Contrast of text on gradient and glass backgrounds (hero, cards, stats, chips, gradient buttons) is measured from a screenshot with text hidden and the worst pixel under each text rect, in both themes at 1000/360px, guarded by `scripts/check.js`. Fixed: résumé size label in the glow button, light `--amber-t` and `--dim`.

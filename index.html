@@ -106,6 +106,10 @@ h1{font-family:var(--disp);font-weight:800;color:var(--ink);font-size:clamp(2.4r
 .stat span{font-size:clamp(.68rem,1.5vw,.8rem);color:var(--dim)}
 
 section{padding:clamp(48px,9vh,96px) 0;scroll-margin-top:72px}
+#work,#experience,#skills{content-visibility:auto}
+#work{contain-intrinsic-size:auto calc(1485px - 2*clamp(48px,9vh,96px))}#experience{contain-intrinsic-size:auto calc(1269px - 2*clamp(48px,9vh,96px))}#skills{contain-intrinsic-size:auto calc(1124px - 2*clamp(48px,9vh,96px))}
+@media(min-width:641px){#work{contain-intrinsic-size:auto calc(940px - 2*clamp(48px,9vh,96px))}#experience{contain-intrinsic-size:auto calc(1121px - 2*clamp(48px,9vh,96px))}#skills{contain-intrinsic-size:auto calc(974px - 2*clamp(48px,9vh,96px))}}
+@media(min-width:1100px){#work{contain-intrinsic-size:auto calc(704px - 2*clamp(48px,9vh,96px))}#experience{contain-intrinsic-size:auto calc(831px - 2*clamp(48px,9vh,96px))}#skills{contain-intrinsic-size:auto calc(982px - 2*clamp(48px,9vh,96px))}}
 .band{background:var(--band)}
 .sec-eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:var(--amber-t);margin-bottom:10px}
 h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6rem,4vw,2.8rem);letter-spacing:-1px;margin-bottom:8px}
@@ -332,6 +336,7 @@ html.still .m-live{opacity:1;transform:none;transition:none}
   :focus-visible{outline:3px solid Highlight;outline-offset:2px}
 }
 @media print{
+#work,#experience,#skills{content-visibility:visible}
   html[data-theme]{--bg:#fff;--ink:#000;--text:#222;--dim:#555;--edge:#999;--edge-soft:#ccc;--glassbg:none;--shadow:none;--band:none}
   nav,.aurora,#progress,.h-anchor,.cur-ring,.cube,.marquee,.cta,.device-area,.ring-stage,.kiosk,#copyMail,.modal,.skip{display:none!important}
   body{overflow:visible;font-size:10.5pt;line-height:1.45}

@@ -353,6 +353,21 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.deepEqual(consoleErrs, [], 'fonts blocked: no page errors');
   await fb.close();
 
+  // content-visibility:auto sections: anchor jumps land under the sticky nav and scroll-spy follows
+  for (const w of [360, 1000, 1280]) {
+    const cp = await b.newPage({ viewport: { width: w, height: 800 } });
+    await cp.goto(url);
+    assert(await cp.$eval('#skills', e => getComputedStyle(e).contentVisibility === 'auto'), 'content-visibility is on');
+    for (const id of ['contact', 'skills', 'experience', 'work']) {
+      await cp.evaluate(i => document.getElementById(i).scrollIntoView(), id);
+      await cp.waitForTimeout(2000); // smooth scroll
+      const [top, active] = await cp.evaluate(i => [document.getElementById(i).getBoundingClientRect().top, document.querySelector('#navLinks a.active')?.getAttribute('href')], id);
+      assert(top >= 0 && top <= (id === 'contact' ? 250 : 80), `anchor #${id} at ${w}px lands at ${Math.round(top)}`);
+      assert.equal(active, '#' + id, `scroll-spy after jump to #${id} at ${w}px`);
+    }
+    await cp.close();
+  }
+
   // deep link
   p = await open('#project-sn2');
   assert(await p.isVisible('#shipModal'), 'deep link opens dialog');
