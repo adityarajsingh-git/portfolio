@@ -737,6 +737,7 @@ function openShip(key){
   document.getElementById('mSr').textContent = 'Build passed, 0 errors. Live in production.';
   modal.hidden = false; document.body.style.overflow = 'hidden';
   document.getElementById('mClose').focus(); setBgInert(true);
+  pane.scrollTop = 0;
   pane.classList.remove('enter'); void pane.offsetWidth; pane.classList.add('enter');
   shipKey = key; mSkip.hidden = true;
   if (reduced) return finishShip();
