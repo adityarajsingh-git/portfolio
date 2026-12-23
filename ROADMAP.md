@@ -72,6 +72,16 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [ ] Light theme visually checked for the dialog action row, Prev/Next and the anchors. (owner: needs eyes on a real browser)
 - [ ] Dialog shows a per-project "what I learned" note under the terminal. (owner: needs copy)
 
+## Motion & accessibility (refresh 2026-12-24)
+- [ ] User can pause all decorative animation (marquee, typed hero line, aurora, cube, skill rings, logo blink, counters, heading reveals) with a nav toggle, the choice persists, and the toggle is hidden when the OS already asks for reduced motion (WCAG 2.2.2).
+- [ ] Browser Back closes the project dialog instead of leaving the page (history entry per open dialog).
+- [ ] Project dialog closes on backdrop click and swipe-down on touch, with the same focus return as Esc.
+- [ ] Contact section has a mailto fallback message when JS is off (copy button hidden, address still selectable) and the `scripts/check.js` run covers no-JS rendering.
+- [ ] `scripts/check.js` covers light theme screenshots at 360/768/1280 widths and fails on horizontal overflow.
+- [ ] Experience entries collapse to a summary on mobile with an expand button (state announced with `aria-expanded`).
+- [ ] Skills chips can be filtered by group with a keyboard-operable tab list (Web & Mobile / Backend & Data / Delivery / All).
+- [ ] Print layout includes the experience bullets without the 3D ring and fits on three pages.
+
 ## Shipped
 - Dark/light theme with persisted choice
 - Résumé download
