@@ -145,6 +145,30 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.equal(await np.$$eval('.sk-g', g => g.filter(x => x.offsetParent).length), 3, 'all groups visible without JS');
   await nj.close();
 
+  // experience: collapses on narrow screens (newest open), toggle announces state, print shows all bullets
+  p = await open();
+  const lis = () => p.$$eval('.xrow ul', u => u.map(x => x.offsetParent !== null));
+  assert(!(await p.isVisible('.x-tog')), 'no toggle on desktop');
+  assert.deepEqual(await lis(), [true, true, true], 'all bullets visible on desktop');
+  await p.setViewportSize({ width: 360, height: 800 });
+  assert.deepEqual(await lis(), [true, false, false], 'only newest entry open on mobile');
+  const tog = p.locator('.xrow').nth(1).locator('.x-tog');
+  assert.equal(await tog.getAttribute('aria-expanded'), 'false');
+  await tog.click();
+  assert.equal(await tog.getAttribute('aria-expanded'), 'true');
+  assert.deepEqual(await lis(), [true, true, false], 'toggle expands entry');
+  await tog.click();
+  assert.deepEqual(await lis(), [true, false, false], 'toggle collapses entry');
+  assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no overflow with experience at 360');
+  await p.emulateMedia({ media: 'print' });
+  assert.deepEqual(await lis(), [true, true, true], 'print shows every bullet');
+  assert(!(await p.isVisible('.x-tog')), 'print hides toggles');
+  await p.close();
+  const nj2 = await b.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 800 } }); const np2 = await nj2.newPage();
+  await np2.goto(url);
+  assert.equal(await np2.$$eval('.xrow ul', u => u.filter(x => x.offsetParent).length), 3, 'no JS: all bullets visible on mobile');
+  await nj2.close();
+
   // deep link
   p = await open('#project-sn2');
   assert(await p.isVisible('#shipModal'), 'deep link opens dialog');

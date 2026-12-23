@@ -194,6 +194,9 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .xrow ul{list-style:none}
 .xrow li{position:relative;padding-left:18px;font-size:.88rem;margin-bottom:6px}
 .xrow li::before{content:"›";position:absolute;left:2px;color:var(--amber)}
+.x-tog{display:none;font:inherit;font-family:var(--mono);font-size:.74rem;color:var(--amber);background:none;border:1px solid var(--edge);border-radius:999px;padding:6px 14px;margin-top:4px;cursor:pointer}
+.x-tog:hover{border-color:var(--amber)}
+@media(max-width:640px){.x-tog{display:inline-block}.xrow.x-closed ul{display:none}.xrow.x-closed .org{margin-bottom:6px}}
 .edu{font-size:.9rem;margin-top:22px}
 .edu b{color:var(--ink);font-weight:600}
 .sk-h{font-family:var(--mono);font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin:22px 0 11px}
@@ -321,6 +324,9 @@ html.still .m-live{opacity:1;transform:none;transition:none}
   .reveal,h2 .ch,.m-live{opacity:1!important;transform:none!important}
   section{break-inside:auto;padding-block:16px}
   .card,.xrow,.stat,.chip{break-inside:avoid}
+  .x-tog{display:none!important}
+  .xrow.x-closed ul{display:block!important}
+  .xgrid{display:block}.xrow{margin-bottom:10px}
   a{color:#000}
   a[target="_blank"]::after{content:" (" attr(href) ")";font-size:.8em;color:#555;word-break:break-all}
 }
@@ -730,6 +736,17 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
     pick(0); tabs.hidden = false;
   }
 }
+
+/* experience: on narrow screens each entry collapses to title + org; the newest stays open */
+document.querySelectorAll('.xrow').forEach((row, i) => {
+  const ul = row.querySelector('ul'); if (!ul) return;
+  ul.id = 'xl' + i;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'x-tog'; b.setAttribute('aria-controls', ul.id);
+  const set = open => { row.classList.toggle('x-closed', !open); b.setAttribute('aria-expanded', open); b.textContent = open ? 'Hide details' : 'Show details'; };
+  b.addEventListener('click', () => set(b.getAttribute('aria-expanded') !== 'true'));
+  set(i === 0); row.appendChild(b);
+});
 
 /* scroll-spy */
 const links = [...document.querySelectorAll('#navLinks a')];

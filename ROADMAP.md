@@ -78,9 +78,10 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Project dialog closes on backdrop click (already shipped) and swipe-down from the top of the pane on touch, with the same focus return as Esc.
 - [ ] `scripts/check.js` covers no-JS rendering of the contact section (mailto link visible, copy button hidden; the markup already behaves this way).
 - [ ] `scripts/check.js` covers light theme screenshots at 360/768/1280 widths and fails on horizontal overflow.
-- [ ] Experience entries collapse to a summary on mobile with an expand button (state announced with `aria-expanded`).
+- [x] Experience entries collapse to title + org on mobile (≤640px) with a Show/Hide details button (`aria-expanded`, newest entry open, no-JS shows everything; covered by `scripts/check.js`).
 - [x] Skills chips can be filtered by group with a keyboard-operable tab list (All / Web & Mobile / Backend & Data / Delivery; arrows, Home/End, hidden without JS; covered by `scripts/check.js`).
-- [ ] Print layout includes the experience bullets without the 3D ring and fits on three pages.
+- [x] Print layout includes every experience bullet (collapsed entries are forced open, toggles hidden, single column). Page count not measured; follow-up below.
+- [ ] Print layout verified to fit three pages. (owner: needs a real print preview)
 
 ## Shipped
 - Dark/light theme with persisted choice
