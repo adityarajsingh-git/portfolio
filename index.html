@@ -167,6 +167,9 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .m-skip{font-family:var(--mono);font-size:.72rem;color:var(--dim);background:none;border:1px solid currentColor;border-radius:999px;padding:3px 10px;cursor:pointer}
 .m-skip:hover{color:var(--amber)}
 .m-skip[hidden]{display:none}
+.m-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;font-family:var(--mono);font-size:.72rem}
+.m-actions button{font:inherit;color:var(--dim);background:none;border:1px solid var(--edge);border-radius:999px;padding:5px 12px;cursor:pointer}
+.m-actions button:hover{color:var(--amber);border-color:var(--amber)}
 .m-body{padding:clamp(14px,3vw,24px);display:grid;gap:14px}
 .m-code{background:#08090c;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:clamp(12px,2.4vw,18px);font-family:var(--mono);font-size:clamp(.62rem,1.7vw,.78rem);line-height:1.75;white-space:pre-wrap;word-break:break-word;min-height:9em;color:#c8c5bd}
 .tk-kw{color:#c792ea}.tk-fn{color:#82aaff}.tk-str{color:#c3e88d}.tk-cm{color:#5b6068;font-style:italic}
@@ -539,6 +542,7 @@ h2 .ch{display:inline-block;opacity:0;transform:translateY(62%) rotate(5deg);tra
           <a class="btn btn-glow" id="mLink" href="#" target="_blank" rel="noopener">Open the real repo ↗<span class="sr-only"> (opens in new tab)</span></a>
         </div>
       </div>
+      <div class="m-actions"><button type="button" id="mReplay">↻ Replay</button><button type="button" id="mCopy">Copy link</button><span class="sr-only" role="status" id="mCopyStatus"></span></div>
     </div>
   </div>
 </div>
@@ -639,17 +643,20 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 /* copy contact email */
+/* clipboard write with a legacy fallback; rejects on failure. `node` is the element whose text is selected for the legacy path */
+async function copyText(text, node) {
+  if (navigator.clipboard) return navigator.clipboard.writeText(text);
+  /* insecure origin / old browser: select the text and use the legacy command */
+  const sel = getSelection(), r = document.createRange(); r.selectNodeContents(node); sel.removeAllRanges(); sel.addRange(r);
+  const ok = document.execCommand('copy'); sel.removeAllRanges(); if (!ok) throw 0;
+}
 const copyBtn = document.getElementById('copyMail');
 let copyTimer;
 if (copyBtn) copyBtn.addEventListener('click', async () => {
   const set = (t, s) => { copyBtn.textContent = t; document.getElementById('copyStatus').textContent = s; clearTimeout(copyTimer); copyTimer = setTimeout(() => { copyBtn.textContent = 'Copy'; document.getElementById('copyStatus').textContent = ''; }, 2000); };
   const mail = document.querySelector('.mail');
   try {
-    if (navigator.clipboard) await navigator.clipboard.writeText(mail.textContent);
-    else { /* insecure origin / old browser: select the address and use the legacy command */
-      const sel = getSelection(), r = document.createRange(); r.selectNodeContents(mail); sel.removeAllRanges(); sel.addRange(r);
-      const ok = document.execCommand('copy'); sel.removeAllRanges(); if (!ok) throw 0;
-    }
+    await copyText(mail.textContent, mail);
     set('Copied', 'Email copied');
   }
   catch (e) { set('Copy failed', 'Copy failed, select the address manually'); }
@@ -813,6 +820,22 @@ function stepShip(n){ const k = Object.keys(SHIP); openShip(k[(k.indexOf(shipKey
 document.getElementById('mPrev').addEventListener('click', () => stepShip(-1));
 document.getElementById('mNext').addEventListener('click', () => stepShip(1));
 mSkip.addEventListener('click', finishShip);
+/* replay the build animation from the start */
+document.getElementById('mReplay').addEventListener('click', () => openShip(shipKey));
+/* copy a link that reopens this project; the legacy fallback selects the visible title text */
+const mCopy = document.getElementById('mCopy'); let mCopyTimer;
+mCopy.addEventListener('click', async () => {
+  const set = (t, s) => { mCopy.textContent = t; document.getElementById('mCopyStatus').textContent = s; clearTimeout(mCopyTimer); mCopyTimer = setTimeout(() => { mCopy.textContent = 'Copy link'; document.getElementById('mCopyStatus').textContent = ''; }, 2000); };
+  try { await copyText(location.href.split('#')[0] + '#project-' + shipKey, document.getElementById('mTitle')); set('Link copied', 'Project link copied'); }
+  catch (e) { set('Copy failed', 'Copy failed'); }
+});
+/* touch: horizontal swipe on the pane steps between projects (not when it starts in the scrollable code block) */
+let swipe = null;
+pane.addEventListener('touchstart', ev => { swipe = ev.target.closest('.m-code') || ev.touches.length > 1 ? null : { x: ev.touches[0].clientX, y: ev.touches[0].clientY }; }, { passive: true });
+pane.addEventListener('touchend', ev => {
+  if (!swipe) return; const t = ev.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y; swipe = null;
+  if (Math.abs(dx) > 60 && Math.abs(dy) < 40) stepShip(dx < 0 ? 1 : -1);
+});
 document.getElementById('mClose').addEventListener('click', closeShip);
 document.getElementById('mBack').addEventListener('click', closeShip);
 addEventListener('keydown', ev => {

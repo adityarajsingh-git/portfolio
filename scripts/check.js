@@ -25,6 +25,28 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.equal(await p.textContent('#mSr'), 'studynotion-v2 · server/src/middleware/auth.ts, project 1 of 2: live in production.', 'sr status');
   assert.equal(await p.$$eval('#mTerm span', e => e.length), 5, 'five terminal lines after skip');
   assert((await p.innerText('#mTerm')).includes('✅ live in production'), 'terminal final line');
+  // replay restarts the animation; copy link puts a deep link on the clipboard
+  await p.click('#mReplay');
+  assert(!(await p.$eval('#mLive', e => e.classList.contains('show'))), 'replay clears the final state');
+  assert(await p.isVisible('#mSkip'), 'replay shows Skip');
+  await p.click('#mSkip');
+  await p.evaluate(() => { window.__clip = null; navigator.clipboard.writeText = t => { window.__clip = t; return Promise.resolve(); }; });
+  await p.click('#mCopy');
+  assert((await p.evaluate(() => window.__clip)).endsWith('#project-sn2'), 'copied link ends with project hash');
+  assert.equal(await p.textContent('#mCopy'), 'Link copied');
+  assert.equal(await p.textContent('#mCopyStatus'), 'Project link copied');
+  await p.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('no')); });
+  await p.click('#mCopy');
+  assert.equal(await p.textContent('#mCopy'), 'Copy failed');
+  // swipe: left swipe on the pane goes to the next project
+  const swipeEv = (type, x) => p.evaluate(([type, x]) => {
+    const t = new Touch({ identifier: 1, target: document.getElementById('mPane'), clientX: x, clientY: 300 });
+    document.getElementById('mPane').dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : [t], changedTouches: [t], bubbles: true }));
+  }, [type, x]);
+  await swipeEv('touchstart', 400); await swipeEv('touchend', 200);
+  assert(p.url().endsWith('#project-dm'), 'left swipe steps forward');
+  await p.keyboard.press('ArrowLeft');
+  assert(p.url().endsWith('#project-sn2'), 'arrow back');
   await p.keyboard.press('ArrowRight');
   assert(!p.url().endsWith('#project-sn2'), 'arrow key steps to the next project');
   await p.keyboard.press('Escape');

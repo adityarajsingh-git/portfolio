@@ -62,10 +62,15 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] User can step between the open-source projects inside the dialog with Prev/Next buttons and the arrow keys, with a "1 / 2" position indicator; the URL hash follows.
 - [x] Project dialog data (code tokens, terminal lines, status text) lives in one structure so the screen-reader status is built from the same lines as the visual terminal (`SHIP[key].lines` / `.live`; terminal built with DOM nodes, no innerHTML).
 - [ ] Project cards that are not clickable (Docprime, PII Interceptor) say why in text, not only via the confidential note. (owner: wording decision)
-- [ ] Contact section offers a LinkedIn/GitHub link row with the same new-tab announcement. (owner: confirm profile URLs)
+- [x] Contact section offers a LinkedIn/GitHub link row with the same new-tab announcement (already shipped: GitHub, LinkedIn and X buttons).
 - [x] Section headings expose an anchor link (`#work`, `#skills`) on hover/focus (always faint on touch, hidden in print).
 - [x] Automated browser check (`scripts/check.js`, playwright-core + system Chrome, not a repo dependency) covering dialog open/skip/step/close/deep link/theme/anchors.
 - [ ] Add a `package.json` with playwright-core as a devDependency so `scripts/check.js` runs without NODE_PATH. (owner: decide on adding tooling to a no-build repo)
+
+## Project dialog extras (2026-12-24)
+- [x] User can replay a project's build animation, copy a link that reopens that project (with "Link copied"/"Copy failed" feedback), and swipe left/right on touch to step between projects. Copy logic is shared with the contact email button (`copyText`).
+- [ ] Light theme visually checked for the dialog action row, Prev/Next and the anchors. (owner: needs eyes on a real browser)
+- [ ] Dialog shows a per-project "what I learned" note under the terminal. (owner: needs copy)
 
 ## Shipped
 - Dark/light theme with persisted choice
