@@ -253,6 +253,49 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     await ac.close();
   }
 
+  // share metadata and structured data
+  p = await open();
+  for (const s of ['meta[property="og:title"]', 'meta[property="og:description"]', 'meta[name="twitter:card"]'])
+    assert(await p.$eval(s, e => e.content.length > 0), s + ' present');
+  const ld = await p.$eval('script[type="application/ld+json"]', e => JSON.parse(e.textContent));
+  assert.equal(ld['@type'], 'Person'); assert(ld.sameAs.length >= 2, 'JSON-LD sameAs');
+  await p.close();
+
+  // forced colors: bordered controls, selected tab and focus ring stay distinguishable
+  const fc = await b.newContext({ forcedColors: 'active', viewport: { width: 1000, height: 800 } }); const fp = await fc.newPage();
+  await fp.goto(url);
+  const bad = await fp.evaluate(() => [...document.querySelectorAll('.card,.btn,.sk-tabs button,.chip')]
+    .filter(e => e.offsetParent && getComputedStyle(e).borderTopStyle === 'none').map(e => e.className));
+  assert.deepEqual(bad, [], 'forced colors: controls have borders');
+  await fp.keyboard.press('Tab'); await fp.keyboard.press('Tab');
+  assert(await fp.evaluate(() => parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 2), 'forced colors: focus ring');
+  await fc.close();
+
+  // text spacing (WCAG 1.4.12) at 320px: nothing clipped horizontally, no overflow
+  const ts = await b.newContext({ viewport: { width: 320, height: 800 } }); const tp = await ts.newPage();
+  await tp.goto(url);
+  await tp.addStyleTag({ content: '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}.reveal{opacity:1!important;transform:none!important}' });
+  assert(await tp.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'text spacing: no horizontal overflow at 320');
+  const clipped = await tp.evaluate(() => [...document.querySelectorAll('h1,h2,h3,p,li,.btn,.chip')]
+    .filter(e => e.offsetParent && !e.closest('[aria-hidden="true"]') && e.getBoundingClientRect().right > innerWidth + 1)
+    .map(e => e.tagName + '.' + e.className));
+  assert.deepEqual(clipped, [], 'text spacing: no text past the viewport');
+  await ts.close();
+
+  // Google Fonts blocked: page still renders, no page errors, nothing but the font requests fail
+  const fb = await b.newContext({ viewport: { width: 1000, height: 800 } }); const fbp = await fb.newPage();
+  const failed = [], consoleErrs = [];
+  fbp.on('pageerror', e => consoleErrs.push(e.message));
+  fbp.on('requestfailed', r => failed.push(r.url()));
+  await fbp.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  await fbp.goto(url);
+  await fbp.waitForTimeout(500);
+  assert(await fbp.isVisible('h1'), 'fonts blocked: hero renders');
+  assert(await fbp.$eval('h1', e => getComputedStyle(e).fontFamily.includes('system-ui')), 'fonts blocked: fallback stack present');
+  assert.deepEqual(failed.filter(u => !/fonts\.(googleapis|gstatic)\.com/.test(u)), [], 'only font requests fail');
+  assert.deepEqual(consoleErrs, [], 'fonts blocked: no page errors');
+  await fb.close();
+
   // deep link
   p = await open('#project-sn2');
   assert(await p.isVisible('#shipModal'), 'deep link opens dialog');

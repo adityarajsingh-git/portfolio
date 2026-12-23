@@ -87,12 +87,12 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 ## Quality pass (refresh 2026-12-24, part 2)
 - [x] All text meets WCAG AA contrast (4.5:1, 3:1 for large text) in both themes, guarded by `scripts/check.js` (text on gradients and decorative mockups is skipped; those need an eyeball check).
 - [x] Every interactive element shows a visible focus indicator in both themes, asserted by the browser check while tabbing through the page (already shipped; now guarded).
-- [ ] In forced-colors (Windows high contrast) mode cards, buttons, tabs and the focus ring stay distinguishable.
+- [x] In forced-colors (Windows high contrast) mode cards, buttons, tabs and the focus ring stay distinguishable (`@media (forced-colors:active)`; check emulates it, but only asserts borders and focus ring, so a real Windows eyeball is still worthwhile).
 - [x] Interactive controls are at least 24x24 CSS px (WCAG 2.5.8) at 360px, asserted by the browser check (inline links inside paragraphs exempt).
-- [ ] Sharing the link shows title and description in Open Graph / Twitter text-only cards plus JSON-LD `Person` data (image and canonical stay owner items above).
-- [ ] Page stays usable at 200% zoom / 320px with WCAG text-spacing overrides (no clipped or overlapping text), asserted by the browser check.
+- [x] Sharing the link shows title and description in Open Graph / Twitter text-only cards plus JSON-LD `Person` data (image and canonical stay owner items above).
+- [x] Page stays usable at 320px with WCAG text-spacing overrides, asserted by the browser check (found and fixed a 2px nav overflow). True 200% browser zoom not emulated.
 - [ ] Off-screen sections skip rendering work (`content-visibility:auto`) without breaking anchor jumps or scroll-spy.
-- [ ] `scripts/check.js` captures console errors and failed requests, and the page stays functional when the Google Fonts request fails.
+- [x] `scripts/check.js` blocks Google Fonts and asserts the hero renders with the fallback stack, no page errors and no failed requests besides fonts.
 
 - [ ] Contrast of text on gradient backgrounds (buttons, chat bubbles, mockups) measured, not skipped. (follow-up)
 

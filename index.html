@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Adityaraj Singh — Software Development Engineer</title>
 <meta name="description" content="Adityaraj Singh — SDE building production web and mobile apps. React, React Native, TypeScript, Java, .NET."/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Adityaraj Singh — Software Development Engineer"/>
+<meta property="og:description" content="SDE building production web and mobile apps. React, React Native, TypeScript, Java, .NET."/>
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="Adityaraj Singh — Software Development Engineer"/>
+<meta name="twitter:description" content="SDE building production web and mobile apps. React, React Native, TypeScript, Java, .NET."/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Adityaraj Singh","jobTitle":"Software Development Engineer","worksFor":{"@type":"Organization","name":"Policybazaar.com"},"sameAs":["https://github.com/adityarajsingh-git","https://www.linkedin.com/in/adityarajsinghcode/","https://x.com/adityaRajBuilds"]}</script>
 <meta name="theme-color" content="#000000"/>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -62,7 +69,7 @@ nav{position:sticky;top:12px;z-index:50;padding:0 clamp(12px,2.5vw,32px)}
 .logo{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:1.02rem;white-space:nowrap}
 .logo:hover{color:var(--ink)}
 .logo span{color:var(--amber-t)}
-.nav-right{display:flex;align-items:center;gap:clamp(8px,2vw,18px)}
+.nav-right{min-width:0;display:flex;align-items:center;gap:clamp(8px,2vw,18px)}
 .nav-links{display:flex;gap:clamp(8px,2vw,20px);font-size:clamp(.72rem,1.7vw,.88rem);flex-wrap:wrap;justify-content:flex-end}
 .nav-links a{color:var(--text);padding:5px 3px;border-bottom:2px solid transparent}
 .nav-links a:hover{color:var(--ink)}
@@ -300,7 +307,7 @@ html.still .m-live{opacity:1;transform:none;transition:none}
 @media(max-width:640px){
   nav{top:0;padding:0}
   .nav-in{width:100%;border-radius:0;border-left:0;border-right:0;padding:10px 14px}
-  .nav-links{flex-wrap:nowrap;overflow-x:auto;max-width:56vw;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav-links{flex-wrap:nowrap;overflow-x:auto;min-width:0;max-width:56vw;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .nav-links::-webkit-scrollbar{display:none}
   h1{letter-spacing:-1px}
   .typeline{min-height:2.5em}
@@ -317,6 +324,12 @@ html.still .m-live{opacity:1;transform:none;transition:none}
 }
 
 /* ── print: clean ink-on-paper, single column ── */
+@media (forced-colors:active){
+  .glass,.card,.btn,.sk-tabs button,.chip,.x-tog,.copy-mail{border:1px solid CanvasText}
+  .sk-tabs button[aria-selected="true"]{border-width:3px;forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .typeline .typed{forced-color-adjust:none;background:none;-webkit-text-fill-color:currentColor;color:CanvasText}
+  :focus-visible{outline:3px solid Highlight;outline-offset:2px}
+}
 @media print{
   html[data-theme]{--bg:#fff;--ink:#000;--text:#222;--dim:#555;--edge:#999;--edge-soft:#ccc;--glassbg:none;--shadow:none;--band:none}
   nav,.aurora,#progress,.h-anchor,.cur-ring,.cube,.marquee,.cta,.device-area,.ring-stage,.kiosk,#copyMail,.modal,.skip{display:none!important}
