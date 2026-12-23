@@ -737,7 +737,7 @@ function finishShip(){
 function clearShip(){ shipTimers.forEach(clearTimeout); shipTimers = []; }
 function openShip(key){
   const d = SHIP[key]; if (!d) return;
-  shipTrigger = document.activeElement;
+  if (modal.hidden) shipTrigger = document.activeElement;
   clearShip();
   document.getElementById('mTitle').textContent = d.title;
   document.getElementById('mLink').href = d.link;
@@ -749,6 +749,7 @@ function openShip(key){
   pane.scrollTop = 0;
   pane.classList.remove('enter'); void pane.offsetWidth; pane.classList.add('enter');
   shipKey = key; mSkip.hidden = true;
+  history.replaceState(null, '', '#project-' + key);
   if (reduced) return finishShip();
   mSkip.hidden = false;
   /* stage 1: type code */
@@ -775,11 +776,14 @@ function openShip(key){
   /* stage 3: live */
   function stage3(){ shipTimers.push(setTimeout(finishShip, 250)); }
 }
-function closeShip(){ clearShip(); setBgInert(false); modal.hidden = true; document.body.style.overflow = ''; if (shipTrigger) shipTrigger.focus(); shipTrigger = null; }
+function closeShip(){ clearShip(); setBgInert(false); modal.hidden = true; document.body.style.overflow = ''; if (/^#project-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); if (shipTrigger) shipTrigger.focus(); shipTrigger = null; }
 document.querySelectorAll('.card.launch').forEach(c => {
   c.addEventListener('click', ev => { if (ev.target.closest('a')) return; openShip(c.dataset.project); });
   c.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openShip(c.dataset.project); } });
 });
+/* deep link: #project-<key> opens that project's dialog (load + manual hash edits) */
+function openFromHash(){ const m = /^#project-(\w+)$/.exec(location.hash); if (m && SHIP[m[1]] && (modal.hidden || shipKey !== m[1])) openShip(m[1]); }
+addEventListener('hashchange', openFromHash); openFromHash();
 mSkip.addEventListener('click', finishShip);
 document.getElementById('mClose').addEventListener('click', closeShip);
 document.getElementById('mBack').addEventListener('click', closeShip);
