@@ -169,6 +169,32 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.equal(await np2.$$eval('.xrow ul', u => u.filter(x => x.offsetParent).length), 3, 'no JS: all bullets visible on mobile');
   await nj2.close();
 
+  // no JS: contact section still offers the mailto link, copy button stays hidden
+  const nj3 = await b.newContext({ javaScriptEnabled: false }); const np3 = await nj3.newPage();
+  await np3.goto(url);
+  assert(await np3.isVisible('a.mail[href^="mailto:"]'), 'no JS: mailto link visible');
+  assert(!(await np3.isVisible('#copyMail')), 'no JS: copy button hidden');
+  await nj3.close();
+
+  // light theme: no horizontal overflow at common widths; screenshots land in /tmp for eyeballing
+  for (const w of [360, 768, 1280]) {
+    const lc = await b.newContext({ viewport: { width: w, height: 800 }, colorScheme: 'light' }); const lp = await lc.newPage();
+    await lp.goto(url);
+    await lp.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+    assert(await lp.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'light theme: no overflow at ' + w);
+    await lp.screenshot({ path: `/tmp/portfolio-light-${w}.png`, fullPage: true });
+    await lc.close();
+  }
+
+  // print: page count (A4) stays within three pages
+  p = await open();
+  await p.emulateMedia({ media: 'print' });
+  const pdf = await p.pdf({ format: 'A4' });
+  const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  console.log('print pages:', pages);
+  assert(pages <= 3, 'print fits three pages, got ' + pages);
+  await p.close();
+
   // deep link
   p = await open('#project-sn2');
   assert(await p.isVisible('#shipModal'), 'deep link opens dialog');

@@ -319,10 +319,20 @@ html.still .m-live{opacity:1;transform:none;transition:none}
 @media print{
   html[data-theme]{--bg:#fff;--ink:#000;--text:#222;--dim:#555;--edge:#999;--edge-soft:#ccc;--glassbg:none;--shadow:none;--band:none}
   nav,.aurora,#progress,.h-anchor,.cur-ring,.cube,.marquee,.cta,.device-area,.ring-stage,.kiosk,#copyMail,.modal,.skip{display:none!important}
-  body{overflow:visible;font-size:11pt;line-height:1.5}
+  body{overflow:visible;font-size:10.5pt;line-height:1.45}
   *{animation:none!important;transition:none!important;backdrop-filter:none!important;box-shadow:none!important}
   .reveal,h2 .ch,.m-live{opacity:1!important;transform:none!important}
-  section{break-inside:auto;padding-block:16px}
+  header{min-height:0;padding-block:0}
+  .stats{grid-template-columns:repeat(4,1fr);margin-top:20px}
+  .stat{padding:10px 12px}
+  #showcase3d,.secnum,.ring-hint,.sk-tabs,.socials .btn-glow{display:none!important}
+  .contact-card{padding:0}
+  .contact-card p{margin-bottom:6px}
+  .contact-card [style]{margin-top:8px!important}
+  footer{padding-block:4px}
+  .flag{padding:12px}
+  .card{padding:14px}
+  section{break-inside:auto;padding-block:8px}
   .card,.xrow,.stat,.chip{break-inside:avoid}
   .x-tog{display:none!important}
   .xrow.x-closed ul{display:block!important}

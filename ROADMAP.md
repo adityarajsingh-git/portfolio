@@ -76,12 +76,13 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] User can pause all decorative animation (marquee, typed hero line, aurora, cube, skill rings, logo blink, counters, heading reveals) with a nav toggle, the choice persists, and the toggle is hidden when the OS already asks for reduced motion (WCAG 2.2.2).
 - [x] Browser Back closes the project dialog instead of leaving the page (a user-opened dialog pushes one history entry, stepping replaces it, deep-link loads push none; Forward reopens; covered by `scripts/check.js`).
 - [x] Project dialog closes on backdrop click (already shipped) and swipe-down from the top of the pane on touch, with the same focus return as Esc.
-- [ ] `scripts/check.js` covers no-JS rendering of the contact section (mailto link visible, copy button hidden; the markup already behaves this way).
-- [ ] `scripts/check.js` covers light theme screenshots at 360/768/1280 widths and fails on horizontal overflow.
+- [x] `scripts/check.js` covers no-JS rendering of the contact section (mailto link visible, copy button hidden).
+- [x] `scripts/check.js` checks the light theme at 360/768/1280, fails on horizontal overflow and saves full-page screenshots to `/tmp/portfolio-light-<w>.png`.
 - [x] Experience entries collapse to title + org on mobile (≤640px) with a Show/Hide details button (`aria-expanded`, newest entry open, no-JS shows everything; covered by `scripts/check.js`).
 - [x] Skills chips can be filtered by group with a keyboard-operable tab list (All / Web & Mobile / Backend & Data / Delivery; arrows, Home/End, hidden without JS; covered by `scripts/check.js`).
 - [x] Print layout includes every experience bullet (collapsed entries are forced open, toggles hidden, single column). Page count not measured; follow-up below.
-- [ ] Print layout verified to fit three pages. (owner: needs a real print preview)
+- [x] Print layout fits three A4 pages (measured by `scripts/check.js` via headless Chrome `page.pdf`; hero min-height removed, showcase/section numbers/tabs/résumé button hidden, tighter padding and 10.5pt text). Page 3 is nearly full, so adding print content will trip the check.
+- [ ] Print layout eyeballed in a real browser print preview. (owner: needs eyes)
 
 ## Shipped
 - Dark/light theme with persisted choice
