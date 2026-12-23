@@ -64,7 +64,25 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   const before = await p.getAttribute('html', 'data-theme');
   await p.click('#themeBtn');
   assert.notEqual(await p.getAttribute('html', 'data-theme'), before, 'theme toggles');
+
+  // pause animations: toggles html.still, stops the marquee, persists across reload
+  assert.equal(await p.getAttribute('#motionBtn', 'aria-pressed'), 'false', 'motion button starts unpressed');
+  assert.notEqual(await p.$eval('.mq-track', e => getComputedStyle(e).animationName), 'none', 'marquee runs');
+  await p.click('#motionBtn');
+  assert.equal(await p.getAttribute('#motionBtn', 'aria-pressed'), 'true', 'motion button pressed');
+  assert.equal(await p.$eval('.mq-track', e => getComputedStyle(e).animationName), 'none', 'marquee stopped');
+  assert.equal(await p.textContent('#typed'), 'web apps.', 'typed line static');
+  await p.reload();
+  assert(await p.$eval('html', e => e.classList.contains('still')), 'pause persists');
+  assert.equal(await p.getAttribute('#motionBtn', 'aria-pressed'), 'true', 'pressed after reload');
+  await p.click('#motionBtn');
+  assert.notEqual(await p.$eval('.mq-track', e => getComputedStyle(e).animationName), 'none', 'marquee resumes');
   await p.close();
+  // OS reduced motion: toggle hidden
+  const rp = await b.newPage({ reducedMotion: 'reduce' });
+  await rp.goto(url);
+  assert(!(await rp.isVisible('#motionBtn')), 'toggle hidden under prefers-reduced-motion');
+  await rp.close();
 
   // deep link
   p = await open('#project-sn2');

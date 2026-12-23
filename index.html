@@ -259,6 +259,19 @@ h2:hover .h-anchor,.h-anchor:focus-visible{opacity:1}
 @media (hover:none){h2 .h-anchor{opacity:.5}}
 h2 .ch{display:inline-block;opacity:0;transform:translateY(62%) rotate(5deg);transition:opacity .5s,transform .55s cubic-bezier(.2,.8,.25,1.15)}
 .reveal.in h2 .ch{opacity:1;transform:none}
+.motion-btn{display:none;background:none;border:1.5px solid var(--edge);color:var(--ink);border-radius:999px;width:34px;height:34px;padding:0;font-size:.85rem;line-height:1;cursor:pointer;flex:none}
+.motion-btn:hover{border-color:var(--amber)}
+.motion-btn[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+html.js .motion-btn{display:inline-block}
+@media (prefers-reduced-motion:reduce){.motion-btn{display:none!important}}
+/* user chose "pause animations": same effect as prefers-reduced-motion */
+html.still{scroll-behavior:auto}
+html.still .logo .lc,html.still .mq-track,html.still .cube,html.still .ritem,html.still .core,html.still .aurora i,html.still .caret{animation:none}
+html.still h2 .ch{opacity:1;transform:none;transition:none}
+html.still .reveal{opacity:1;transform:none;transition:none}
+html.still .card:hover,html.still .xrow:hover,html.still .chip:hover{transform:none}
+html.still .m-pane.enter{animation:none}
+html.still .m-live{opacity:1;transform:none;transition:none}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .logo .lc{animation:none}
@@ -307,7 +320,7 @@ h2 .ch{display:inline-block;opacity:0;transform:translateY(62%) rotate(5deg);tra
 }
 </style>
 <script>
-(function(){var t;try{t=localStorage.getItem('pf-theme')}catch(e){}if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t;document.documentElement.classList.add('js');})();
+(function(){var t;try{t=localStorage.getItem('pf-theme')}catch(e){}if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t;document.documentElement.classList.add('js');try{if(localStorage.getItem('pf-still')==='1')document.documentElement.classList.add('still')}catch(e){}})();
 </script>
 </head>
 <body>
@@ -321,6 +334,7 @@ h2 .ch{display:inline-block;opacity:0;transform:translateY(62%) rotate(5deg);tra
     <div class="nav-links" id="navLinks">
       <a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
     </div>
+    <button class="motion-btn" id="motionBtn" type="button" aria-label="Pause animations" aria-pressed="false">⏸</button>
     <button class="theme-btn" id="themeBtn" aria-label="Dark theme" aria-pressed="true">◐</button>
   </div>
 </div></nav>
@@ -549,6 +563,7 @@ h2 .ch{display:inline-block;opacity:0;transform:translateY(62%) rotate(5deg);tra
 
 <script>
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still = () => document.documentElement.classList.contains('still');
 const finePointer = matchMedia('(pointer:fine)').matches;
 
 /* hero mouse parallax — elements pop toward you */
@@ -613,12 +628,23 @@ matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
   syncThemeBtn();
 });
 
+/* pause animations: toggles html.still (CSS stops the loops); typing and counters check still() */
+const motionBtn = document.getElementById('motionBtn');
+motionBtn.setAttribute('aria-pressed', still());
+motionBtn.addEventListener('click', () => {
+  const on = document.documentElement.classList.toggle('still');
+  motionBtn.setAttribute('aria-pressed', on);
+  if (on) { typedEl.textContent = roles[0]; document.querySelectorAll('.count').forEach(el => { el.textContent = (+el.dataset.to).toFixed(+(el.dataset.dec||0)); }); }
+  try { localStorage.setItem('pf-still', on ? '1' : '0'); } catch (e) { /* storage blocked: choice won't persist */ }
+});
+
 /* typing — starts full, never blank on load */
 const roles = ["web apps.", "Android & iOS apps.", "REST APIs.", "products, end to end."];
 const typedEl = document.getElementById('typed');
 if (!reduced) {
   let ri = 0, ci = roles[0].length, deleting = false, first = true;
   (function tick(){
+    if (still()) return setTimeout(tick, 400); // paused: poll until resumed
     const word = roles[ri];
     typedEl.textContent = word.slice(0, ci);
     if (first) { first = false; deleting = true; return setTimeout(tick, 2200); }
@@ -692,7 +718,7 @@ document.querySelectorAll('.count').forEach(el => {
   const kio = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; kio.disconnect();
     const to = parseFloat(el.dataset.to), dec = +(el.dataset.dec||0);
-    if (reduced) { el.textContent = to.toFixed(dec); return; }
+    if (reduced || still()) { el.textContent = to.toFixed(dec); return; }
     const t0 = performance.now();
     (function step(t){ const p = Math.min(1,(t-t0)/1100), ease = 1-Math.pow(1-p,3);
       el.textContent = (to*ease).toFixed(dec);
