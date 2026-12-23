@@ -251,6 +251,9 @@ header{position:relative}
 .cur-ring{position:fixed;left:-50px;top:-50px;width:34px;height:34px;border:1.5px solid var(--amber);border-radius:50%;pointer-events:none;z-index:110;transform:translate(-50%,-50%);opacity:0;transition:width .22s,height .22s,opacity .3s;box-shadow:0 0 14px rgba(217,165,79,.35)}
 .cur-ring.on{opacity:.85}
 .cur-ring.big{width:58px;height:58px}
+h2 .h-anchor{margin-left:.4em;font-family:var(--mono);font-size:.6em;color:var(--amber);text-decoration:none;opacity:0;transition:opacity .2s}
+h2:hover .h-anchor,.h-anchor:focus-visible{opacity:1}
+@media (hover:none){h2 .h-anchor{opacity:.5}}
 h2 .ch{display:inline-block;opacity:0;transform:translateY(62%) rotate(5deg);transition:opacity .5s,transform .55s cubic-bezier(.2,.8,.25,1.15)}
 .reveal.in h2 .ch{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
@@ -290,7 +293,7 @@ h2 .ch{display:inline-block;opacity:0;transform:translateY(62%) rotate(5deg);tra
 /* ── print: clean ink-on-paper, single column ── */
 @media print{
   html[data-theme]{--bg:#fff;--ink:#000;--text:#222;--dim:#555;--edge:#999;--edge-soft:#ccc;--glassbg:none;--shadow:none;--band:none}
-  nav,.aurora,#progress,.cur-ring,.cube,.marquee,.cta,.device-area,.ring-stage,.kiosk,#copyMail,.modal,.skip{display:none!important}
+  nav,.aurora,#progress,.h-anchor,.cur-ring,.cube,.marquee,.cta,.device-area,.ring-stage,.kiosk,#copyMail,.modal,.skip{display:none!important}
   body{overflow:visible;font-size:11pt;line-height:1.5}
   *{animation:none!important;transition:none!important;backdrop-filter:none!important;box-shadow:none!important}
   .reveal,h2 .ch,.m-live{opacity:1!important;transform:none!important}
@@ -575,6 +578,13 @@ if (!reduced) {
     hd.appendChild(w);
   });
 }
+
+/* copyable section anchors */
+document.querySelectorAll('section[id] h2').forEach(hd => {
+  const a = document.createElement('a'); a.className = 'h-anchor'; a.textContent = '#';
+  a.href = '#' + hd.closest('section').id; a.setAttribute('aria-label', 'Link to this section');
+  hd.appendChild(a);
+});
 
 /* theme toggle */
 const themeBtn = document.getElementById('themeBtn');

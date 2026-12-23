@@ -63,8 +63,9 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [ ] Project dialog data (code tokens, terminal lines, status text) lives in one structure so the screen-reader status is built from the same lines as the visual terminal.
 - [ ] Project cards that are not clickable (Docprime, PII Interceptor) say why in text, not only via the confidential note. (owner: wording decision)
 - [ ] Contact section offers a LinkedIn/GitHub link row with the same new-tab announcement. (owner: confirm profile URLs)
-- [ ] Section headings expose a copyable anchor link (`#work`, `#skills`) on hover/focus.
-- [ ] Automated browser check (Playwright script in `scripts/`) covering dialog open/skip/close/deep link/theme so regressions surface without manual runs.
+- [x] Section headings expose an anchor link (`#work`, `#skills`) on hover/focus (always faint on touch, hidden in print).
+- [x] Automated browser check (`scripts/check.js`, playwright-core + system Chrome, not a repo dependency) covering dialog open/skip/step/close/deep link/theme/anchors.
+- [ ] Add a `package.json` with playwright-core as a devDependency so `scripts/check.js` runs without NODE_PATH. (owner: decide on adding tooling to a no-build repo)
 
 ## Shipped
 - Dark/light theme with persisted choice
