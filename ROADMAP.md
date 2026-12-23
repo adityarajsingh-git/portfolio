@@ -98,7 +98,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Contrast of text inside decorative `role=img` mockups and gradient-clipped text (the hero typed line is the only clipped text; the name is solid) is measured in both themes at 1000/360px; clipped text is checked against every gradient stop. Fixed: mockup title bars (#67645d), phone user bubbles, typed-line gradient in light theme (1.5:1) via `--amber-t`/`--amber-hi-t`/new `--ember-t`.
 
 ## Contact & navigation (refresh 2026-12-24, part 3)
-- [ ] Visitor can pick why they are writing (Roles / Side project / Just a chat) in the contact card and the email link opens with a matching subject and starter body; without JS it stays a plain mailto.
+- [x] Visitor can pick why they are writing (Roles / Side project / Just a chat) in the contact card and the email link opens with a matching subject and starter body; without JS it stays a plain mailto.
 - [ ] A "Back to top" button appears after the hero is scrolled past, is keyboard reachable, respects the pause-animations setting and is hidden in print.
 - [ ] Keyboard user can press `?` to see a short list of shortcuts (dialog arrows, Esc, theme) in an accessible dialog that traps focus and returns it.
 - [ ] Section jumps from the nav move focus to the target section heading so screen-reader users hear where they landed.

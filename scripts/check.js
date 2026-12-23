@@ -169,11 +169,27 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.equal(await np2.$$eval('.xrow ul', u => u.filter(x => x.offsetParent).length), 3, 'no JS: all bullets visible on mobile');
   await nj2.close();
 
+  // contact topics: chips pre-fill the mailto, a second click clears it
+  const tpc = await open();
+  const href = () => tpc.getAttribute('a.mail', 'href');
+  const plain = await href();
+  assert(await tpc.isVisible('#topics'), 'topic chips visible with JS');
+  await tpc.click('#topics button:nth-child(1)');
+  assert((await href()).includes('subject=Role%20at%20your%20company&body=Hi%20Adityaraj'), 'topic sets subject and body');
+  assert.equal(await tpc.getAttribute('#topics button:nth-child(1)', 'aria-pressed'), 'true');
+  await tpc.click('#topics button:nth-child(2)');
+  assert(decodeURIComponent(await href()).includes('Side project idea'), 'switching topic replaces subject');
+  assert.equal(await tpc.getAttribute('#topics button:nth-child(1)', 'aria-pressed'), 'false');
+  await tpc.click('#topics button:nth-child(2)');
+  assert.equal(await href(), plain, 'toggling off restores the plain mailto');
+  await tpc.close();
+
   // no JS: contact section still offers the mailto link, copy button stays hidden
   const nj3 = await b.newContext({ javaScriptEnabled: false }); const np3 = await nj3.newPage();
   await np3.goto(url);
   assert(await np3.isVisible('a.mail[href^="mailto:"]'), 'no JS: mailto link visible');
   assert(!(await np3.isVisible('#copyMail')), 'no JS: copy button hidden');
+  assert(!(await np3.isVisible('#topics')), 'no JS: topic chips hidden');
   await nj3.close();
 
   // light theme: no horizontal overflow at common widths; screenshots land in /tmp for eyeballing

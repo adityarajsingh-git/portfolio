@@ -218,7 +218,8 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .sk-tabs[hidden]{display:none}
 .sk-tabs button{font:inherit;font-family:var(--mono);font-size:.74rem;color:var(--dim);background:none;border:1px solid var(--edge);border-radius:999px;padding:6px 14px;cursor:pointer}
 .sk-tabs button:hover{color:var(--amber-t);border-color:var(--amber)}
-.sk-tabs button[aria-selected="true"]{color:var(--amber-t);border-color:var(--amber);background:var(--glassbg)}
+.sk-tabs button[aria-selected="true"],.sk-tabs button[aria-pressed="true"]{color:var(--amber-t);border-color:var(--amber);background:var(--glassbg)}
+.sk-tabs.topics{justify-content:center;margin:0 0 18px}
 .sk-g[hidden]{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{font-size:clamp(.78rem,1.7vw,.88rem);color:var(--ink);background:var(--glassbg);border:1px solid var(--edge-soft);backdrop-filter:blur(10px);border-radius:999px;padding:7px 16px;transition:border-color .2s,transform .2s}
@@ -331,7 +332,7 @@ html.still .m-live{opacity:1;transform:none;transition:none}
 /* ── print: clean ink-on-paper, single column ── */
 @media (forced-colors:active){
   .glass,.card,.btn,.sk-tabs button,.chip,.x-tog,.copy-mail{border:1px solid CanvasText}
-  .sk-tabs button[aria-selected="true"]{border-width:3px;forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .sk-tabs button[aria-selected="true"],.sk-tabs button[aria-pressed="true"]{border-width:3px;forced-color-adjust:none;background:Highlight;color:HighlightText}
   .typeline .typed{forced-color-adjust:none;background:none;-webkit-text-fill-color:currentColor;color:CanvasText}
   :focus-visible{outline:3px solid Highlight;outline-offset:2px}
 }
@@ -574,6 +575,7 @@ html.still .m-live{opacity:1;transform:none;transition:none}
   <div class="sec-eyebrow">// contact</div>
     <h2>Have something worth building?</h2>
     <p>Roles, side projects, or a good conversation about shipping to web and mobile at the same time.</p>
+    <div class="sk-tabs topics" id="topics" role="group" aria-label="Why are you writing?" hidden></div>
     <a class="mail" href="mailto:adityarajsingh.code@gmail.com">adityarajsingh.code@gmail.com</a><button type="button" class="copy-mail" id="copyMail">Copy</button><span class="sr-only" role="status" id="copyStatus"></span>
     <div class="socials">
       <a class="btn btn-glow" href="resume.pdf" download="Adityaraj_Singh_Resume.pdf">Résumé ↓ <small>(PDF, 63 KB)</small></a>
@@ -738,6 +740,30 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
   }
   catch (e) { set('Copy failed', 'Copy failed, select the address manually'); }
 });
+
+/* contact topics: each pre-fills the mailto subject/body; none selected = plain mailto (also the no-JS state) */
+{
+  const box = document.getElementById('topics'), mail = document.querySelector('.mail');
+  if (box && mail) {
+    const base = mail.getAttribute('href').split('?')[0];
+    const T = [
+      ['Roles', 'Role at your company', 'Hi Adityaraj,\n\nWe are hiring for a role that looks like a fit:\n\n'],
+      ['Side project', 'Side project idea', 'Hi Adityaraj,\n\nI have a project I would like to talk about:\n\n'],
+      ['Just a chat', 'Saying hi', 'Hi Adityaraj,\n\n']
+    ];
+    const btns = T.map(([label, subj, body]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-pressed') !== 'true';
+        btns.forEach(x => x.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', String(on));
+        mail.href = on ? base + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body) : base;
+      });
+      box.appendChild(b); return b;
+    });
+    box.hidden = false;
+  }
+}
 
 /* skills filter: tab list built from the groups (hidden in HTML, so no-JS shows everything) */
 {
