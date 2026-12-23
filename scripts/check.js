@@ -195,6 +195,64 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert(pages <= 3, 'print fits three pages, got ' + pages);
   await p.close();
 
+
+  // accessibility audit per theme: WCAG AA text contrast, visible focus ring, 24px targets (360px)
+  // Skips text on gradient backgrounds, decorative mockups (role=img), the blinking "_" and hidden "#" anchors.
+  const contrast = () => {
+    const parse = c => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+    const over = (f, k) => ({ r: f.r * f.a + k.r * (1 - f.a), g: f.g * f.a + k.g * (1 - f.a), b: f.b * f.a + k.b * (1 - f.a), a: 1 });
+    const lum = c => { const t = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * t(c.r) + .7152 * t(c.g) + .0722 * t(c.b); };
+    const bgOf = el => {
+      const layers = [];
+      for (let e = el; e; e = e.parentElement) {
+        const cs = getComputedStyle(e);
+        if (cs.backgroundImage !== 'none') return null;
+        const bg = parse(cs.backgroundColor);
+        if (bg.a > 0) layers.push(bg);
+        if (bg.a === 1) break;
+      }
+      return layers.reduceRight((acc, l) => over(l, acc), { r: 0, g: 0, b: 0, a: 1 });
+    };
+    const out = [], seen = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+      const el = n.parentElement;
+      if (!n.textContent.trim() || seen.has(el)) continue;
+      seen.add(el);
+      if (el.closest('[aria-hidden="true"],[hidden],[role="img"],.sr-only,.lc,.h-anchor,.m-pane')) continue;
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (cs.visibility === 'hidden' || !r.width || !r.height) continue;
+      const bg = bgOf(el); if (!bg) continue;
+      let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
+      const fg = parse(cs.color); fg.a *= op;
+      const f = over(fg, bg), L1 = lum(f), L2 = lum(bg), ratio = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
+      const size = parseFloat(cs.fontSize), need = size >= 24 || (size >= 18.66 && +cs.fontWeight >= 700) ? 3 : 4.5;
+      if (ratio < need) out.push(`${el.tagName}.${el.className} "${n.textContent.trim().slice(0, 24)}" ${ratio.toFixed(2)}<${need}`);
+    }
+    return out;
+  };
+  for (const [w, theme] of [[1000, 'dark'], [1000, 'light'], [360, 'dark'], [360, 'light']]) {
+    const ac = await b.newContext({ viewport: { width: w, height: 800 }, reducedMotion: 'reduce' }); const ap = await ac.newPage();
+    await ap.goto(url);
+    await ap.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
+    await ap.addStyleTag({ content: '*{transition:none!important}.reveal{opacity:1!important;transform:none!important}' });
+    assert.deepEqual(await ap.evaluate(contrast), [], `contrast AA failures (${theme}, ${w}px)`);
+    const noRing = [];
+    for (let i = 0; i < 80; i++) {
+      await ap.keyboard.press('Tab');
+      const r = await ap.evaluate(() => { const e = document.activeElement; if (e === document.body) return null; const c = getComputedStyle(e); return (c.outlineStyle === 'none' || !parseFloat(c.outlineWidth)) && c.boxShadow === 'none' ? e.tagName + '.' + e.className : null; });
+      if (r) noRing.push(r);
+    }
+    assert.deepEqual(noRing, [], `focus ring missing (${theme}, ${w}px)`);
+    if (w === 360) {
+      const small = await ap.evaluate(() => [...document.querySelectorAll('a[href],button,[role="button"]')]
+        .filter(e => e.offsetParent !== null && !e.closest('[hidden]') && !e.matches('.skip') && !e.closest('p'))
+        .map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width && (r.width < 24 || r.height < 24))
+        .map(([e, r]) => `${e.tagName}.${e.className} ${Math.round(r.width)}x${Math.round(r.height)}`));
+      assert.deepEqual(small, [], `targets under 24px (${theme})`);
+    }
+    await ac.close();
+  }
+
   // deep link
   p = await open('#project-sn2');
   assert(await p.isVisible('#shipModal'), 'deep link opens dialog');

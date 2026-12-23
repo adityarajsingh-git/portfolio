@@ -85,14 +85,16 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [ ] Print layout eyeballed in a real browser print preview. (owner: needs eyes)
 
 ## Quality pass (refresh 2026-12-24, part 2)
-- [ ] All text meets WCAG AA contrast (4.5:1, 3:1 for large text) in both themes, guarded by `scripts/check.js`.
-- [ ] Every interactive element shows a visible focus indicator in both themes, asserted by the browser check while tabbing through the page.
+- [x] All text meets WCAG AA contrast (4.5:1, 3:1 for large text) in both themes, guarded by `scripts/check.js` (text on gradients and decorative mockups is skipped; those need an eyeball check).
+- [x] Every interactive element shows a visible focus indicator in both themes, asserted by the browser check while tabbing through the page (already shipped; now guarded).
 - [ ] In forced-colors (Windows high contrast) mode cards, buttons, tabs and the focus ring stay distinguishable.
-- [ ] Interactive controls are at least 24x24 CSS px (WCAG 2.5.8) at 360px, asserted by the browser check.
+- [x] Interactive controls are at least 24x24 CSS px (WCAG 2.5.8) at 360px, asserted by the browser check (inline links inside paragraphs exempt).
 - [ ] Sharing the link shows title and description in Open Graph / Twitter text-only cards plus JSON-LD `Person` data (image and canonical stay owner items above).
 - [ ] Page stays usable at 200% zoom / 320px with WCAG text-spacing overrides (no clipped or overlapping text), asserted by the browser check.
 - [ ] Off-screen sections skip rendering work (`content-visibility:auto`) without breaking anchor jumps or scroll-spy.
 - [ ] `scripts/check.js` captures console errors and failed requests, and the page stays functional when the Google Fonts request fails.
+
+- [ ] Contrast of text on gradient backgrounds (buttons, chat bubbles, mockups) measured, not skipped. (follow-up)
 
 ## Shipped
 - Dark/light theme with persisted choice
