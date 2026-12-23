@@ -94,7 +94,8 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [ ] Off-screen sections skip rendering work (`content-visibility:auto`) without breaking anchor jumps or scroll-spy.
 - [x] `scripts/check.js` blocks Google Fonts and asserts the hero renders with the fallback stack, no page errors and no failed requests besides fonts.
 
-- [ ] Contrast of text on gradient backgrounds (buttons, chat bubbles, mockups) measured, not skipped. (follow-up)
+- [x] Contrast of text on gradient and glass backgrounds (hero, cards, stats, chips, gradient buttons) is measured from a screenshot with text hidden and the worst pixel under each text rect, in both themes at 1000/360px, guarded by `scripts/check.js`. Fixed: résumé size label in the glow button, light `--amber-t` and `--dim`.
+- [ ] Contrast of text inside decorative `role=img` mockups and gradient-clipped text (hero name, typed line) measured. (follow-up; those are skipped)
 
 ## Shipped
 - Dark/light theme with persisted choice

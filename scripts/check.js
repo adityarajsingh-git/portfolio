@@ -230,12 +230,69 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     }
     return out;
   };
+  // text on gradient/glass backgrounds: collect text rects, hide all text, screenshot, sample the pixels
+  // under each rect and take the worst contrast. Gradient-clipped text (transparent fill) is skipped.
+  const gradientText = () => {
+    const parse = c => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+    const items = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+      const el = n.parentElement;
+      if (!n.textContent.trim()) continue;
+      if (el.closest('[aria-hidden="true"],[hidden],[role="img"],.sr-only,.lc,.h-anchor,.m-pane,.x-closed ul')) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)' || cs.color === 'rgba(0, 0, 0, 0)') continue;
+      let gradient = false, op = 1;
+      for (let e = el; e; e = e.parentElement) {
+        const c = getComputedStyle(e); op *= +c.opacity;
+        if (!gradient && c.backgroundImage !== 'none') gradient = true;
+        if (!gradient && parseFloat((c.backgroundColor.match(/[\d.]+/g) || [])[3] ?? 1) === 1) break;
+      }
+      if (!gradient) continue;
+      const range = document.createRange(); range.selectNodeContents(n);
+      const rects = [...range.getClientRects()].filter(r => r.width > 1 && r.height > 1)
+        .map(r => [r.left + scrollX, r.top + scrollY, r.width, r.height]);
+      if (!rects.length) continue;
+      const fg = parse(cs.color); fg.a *= op;
+      const size = parseFloat(cs.fontSize), need = size >= 24 || (size >= 18.66 && +cs.fontWeight >= 700) ? 3 : 4.5;
+      items.push({ name: `${el.tagName}.${el.className} "${n.textContent.trim().slice(0, 24)}"`, fg, rects, need });
+    }
+    return items;
+  };
+  const sample = async ({ png, items }) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode();
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
+    const lum = (r, g, b) => { const t = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * t(r) + .7152 * t(g) + .0722 * t(b); };
+    const out = [];
+    for (const it of items) {
+      let worst = 99;
+      for (const [x, y, w, h] of it.rects) {
+        const X = Math.max(0, Math.floor(x)), Y = Math.max(0, Math.floor(y)), W = Math.min(img.width - X, Math.ceil(w)), H = Math.min(img.height - Y, Math.ceil(h));
+        if (W <= 0 || H <= 0) continue;
+        const d = cx.getImageData(X, Y, W, H).data, a = it.fg.a;
+        for (let i = 0; i < d.length; i += 4) {
+          const L1 = lum(it.fg.r * a + d[i] * (1 - a), it.fg.g * a + d[i + 1] * (1 - a), it.fg.b * a + d[i + 2] * (1 - a)), L2 = lum(d[i], d[i + 1], d[i + 2]);
+          worst = Math.min(worst, (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05));
+        }
+      }
+      if (worst < it.need) out.push(`${it.name} ${worst.toFixed(2)}<${it.need}`);
+    }
+    return out;
+  };
   for (const [w, theme] of [[1000, 'dark'], [1000, 'light'], [360, 'dark'], [360, 'light']]) {
     const ac = await b.newContext({ viewport: { width: w, height: 800 }, reducedMotion: 'reduce' }); const ap = await ac.newPage();
     await ap.goto(url);
     await ap.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
     await ap.addStyleTag({ content: '*{transition:none!important}.reveal{opacity:1!important;transform:none!important}' });
     assert.deepEqual(await ap.evaluate(contrast), [], `contrast AA failures (${theme}, ${w}px)`);
+    {
+      const items = await ap.evaluate(gradientText);
+      await ap.addStyleTag({ content: '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}nav{visibility:hidden!important}' });
+      const png = (await ap.screenshot({ fullPage: true })).toString('base64');
+      assert(items.length > 50, 'gradient text collected: ' + items.length);
+      const bad = await ap.evaluate(sample, { png, items });
+      assert.equal(bad.length, 0, `gradient-background contrast failures (${theme}, ${w}px):\n  ` + bad.join('\n  '));
+    }
     const noRing = [];
     for (let i = 0; i < 80; i++) {
       await ap.keyboard.press('Tab');
