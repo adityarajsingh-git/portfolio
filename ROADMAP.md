@@ -58,6 +58,14 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Theme toggle follows OS colour-scheme changes while the user has not chosen a theme explicitly.
 - [ ] Light theme checked visually for the sticky dialog title bar and the print layout. (owner: needs eyes on a real browser)
 
+## Project dialog (refresh 2026-12-24)
+- [ ] User can step between the open-source projects inside the dialog with Prev/Next buttons and the arrow keys, with a "1 / 2" position indicator; the URL hash follows.
+- [ ] Project dialog data (code tokens, terminal lines, status text) lives in one structure so the screen-reader status is built from the same lines as the visual terminal.
+- [ ] Project cards that are not clickable (Docprime, PII Interceptor) say why in text, not only via the confidential note. (owner: wording decision)
+- [ ] Contact section offers a LinkedIn/GitHub link row with the same new-tab announcement. (owner: confirm profile URLs)
+- [ ] Section headings expose a copyable anchor link (`#work`, `#skills`) on hover/focus.
+- [ ] Automated browser check (Playwright script in `scripts/`) covering dialog open/skip/close/deep link/theme so regressions surface without manual runs.
+
 ## Shipped
 - Dark/light theme with persisted choice
 - Résumé download
