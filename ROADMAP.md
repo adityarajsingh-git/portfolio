@@ -52,14 +52,14 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 ## Polish (refresh 2026-12-20)
 - [x] User can skip the project dialog's typing/deploy animation with a "Skip" button and see the final state at once.
 - [x] Copy-email button falls back to `execCommand('copy')` when `navigator.clipboard` is unavailable (insecure origin, old browser).
-- [ ] The dialog's screen-reader status is derived from the same data as the visual terminal lines instead of a duplicated sentence.
+- [x] The dialog's screen-reader status is derived from the same data as the visual terminal lines instead of a duplicated sentence (built from the last `termLines` entry; the broader single-structure refactor stays open above).
 - [x] Opening a project dialog from the URL hash (`#project-sn2`) works, so a project can be linked directly (hash is set while open, cleared on close).
 - [x] Pane scroll position resets to the top when the dialog opens a different project.
 - [x] Theme toggle follows OS colour-scheme changes while the user has not chosen a theme explicitly.
 - [ ] Light theme checked visually for the sticky dialog title bar and the print layout. (owner: needs eyes on a real browser)
 
 ## Project dialog (refresh 2026-12-24)
-- [ ] User can step between the open-source projects inside the dialog with Prev/Next buttons and the arrow keys, with a "1 / 2" position indicator; the URL hash follows.
+- [x] User can step between the open-source projects inside the dialog with Prev/Next buttons and the arrow keys, with a "1 / 2" position indicator; the URL hash follows.
 - [ ] Project dialog data (code tokens, terminal lines, status text) lives in one structure so the screen-reader status is built from the same lines as the visual terminal.
 - [ ] Project cards that are not clickable (Docprime, PII Interceptor) say why in text, not only via the confidential note. (owner: wording decision)
 - [ ] Contact section offers a LinkedIn/GitHub link row with the same new-tab announcement. (owner: confirm profile URLs)
