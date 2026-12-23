@@ -55,7 +55,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [ ] The dialog's screen-reader status is derived from the same data as the visual terminal lines instead of a duplicated sentence.
 - [ ] Opening a project dialog from the URL hash (`#project-sn2`) works, so a project can be linked directly.
 - [x] Pane scroll position resets to the top when the dialog opens a different project.
-- [ ] Theme toggle follows OS colour-scheme changes while the user has not chosen a theme explicitly.
+- [x] Theme toggle follows OS colour-scheme changes while the user has not chosen a theme explicitly.
 - [ ] Light theme checked visually for the sticky dialog title bar and the print layout. (owner: needs eyes on a real browser)
 
 ## Shipped

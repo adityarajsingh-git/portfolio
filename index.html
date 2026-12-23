@@ -583,7 +583,16 @@ syncThemeBtn();
 themeBtn.addEventListener('click', () => {
   const h = document.documentElement;
   h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark';
+  chosenTheme = true;
   try { localStorage.setItem('pf-theme', h.dataset.theme); } catch (e) { /* storage blocked: theme just won't persist */ }
+  syncThemeBtn();
+});
+/* follow OS colour-scheme changes until the user picks a theme (this visit or a stored one) */
+let chosenTheme = false;
+try { chosenTheme = !!localStorage.getItem('pf-theme'); } catch (e) { /* storage blocked */ }
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
+  if (chosenTheme) return;
+  document.documentElement.dataset.theme = e.matches ? 'light' : 'dark';
   syncThemeBtn();
 });
 
