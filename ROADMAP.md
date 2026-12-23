@@ -108,6 +108,18 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 
 - [ ] Light theme visually checked for the back-to-top button and shortcuts dialog. (owner: needs eyes on a real browser)
 
+## Navigation & power-user (refresh 2026-12-24, part 4)
+- [ ] Visitor can press Ctrl/Cmd+K (or use a footer button) to open a command palette: type to filter, arrows + Enter to run. Commands: jump to a section, open a project, copy email, download résumé, toggle theme, pause animations, show shortcuts. Native `<dialog>`, listbox semantics, empty state "No matches", covered by `scripts/check.js`.
+- [ ] Command palette appears in the shortcuts list and is announced to screen readers (result count via `role=status`).
+- [ ] Browser check also runs the page at 200% zoom equivalent (640px viewport, 2x text) and asserts no clipped content. (already listed above)
+- [ ] Skills chips can be searched by typing in the skills section (filter box with live count and an empty state).
+- [ ] Experience section has a compact timeline view for desktop (year rail) without changing the mobile collapse.
+- [ ] Project cards that are not clickable say why in text. (owner: wording)
+- [ ] Page language/RTL and `lang` attributes audited for the quoted code samples in the dialog.
+- [ ] Per-section "Share this section" button copying the anchor link with feedback, reusing `copyText`.
+- [ ] Offline support: service worker caching the single page and assets. (owner: decide on SW in a no-build repo)
+- [ ] Hero typed line cycles through a list that lives in one data attribute, with a pause-on-hover control.
+
 ## Shipped
 - Dark/light theme with persisted choice
 - Résumé download
