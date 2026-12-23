@@ -84,6 +84,16 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Print layout fits three A4 pages (measured by `scripts/check.js` via headless Chrome `page.pdf`; hero min-height removed, showcase/section numbers/tabs/résumé button hidden, tighter padding and 10.5pt text). Page 3 is nearly full, so adding print content will trip the check.
 - [ ] Print layout eyeballed in a real browser print preview. (owner: needs eyes)
 
+## Quality pass (refresh 2026-12-24, part 2)
+- [ ] All text meets WCAG AA contrast (4.5:1, 3:1 for large text) in both themes, guarded by `scripts/check.js`.
+- [ ] Every interactive element shows a visible focus indicator in both themes, asserted by the browser check while tabbing through the page.
+- [ ] In forced-colors (Windows high contrast) mode cards, buttons, tabs and the focus ring stay distinguishable.
+- [ ] Interactive controls are at least 24x24 CSS px (WCAG 2.5.8) at 360px, asserted by the browser check.
+- [ ] Sharing the link shows title and description in Open Graph / Twitter text-only cards plus JSON-LD `Person` data (image and canonical stay owner items above).
+- [ ] Page stays usable at 200% zoom / 320px with WCAG text-spacing overrides (no clipped or overlapping text), asserted by the browser check.
+- [ ] Off-screen sections skip rendering work (`content-visibility:auto`) without breaking anchor jumps or scroll-spy.
+- [ ] `scripts/check.js` captures console errors and failed requests, and the page stays functional when the Google Fonts request fails.
+
 ## Shipped
 - Dark/light theme with persisted choice
 - Résumé download
