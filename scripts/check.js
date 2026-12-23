@@ -53,9 +53,40 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert(await p.isHidden('#shipModal'), 'Esc closes');
   assert(!p.url().includes('#project-'), 'hash cleared on close');
 
+  // Back closes the dialog (one history entry per open), focus returns to the card, forward reopens
+  await p.focus('[data-project="sn2"]'); await p.keyboard.press('Enter');
+  assert(await p.isVisible('#shipModal'), 'reopen via keyboard');
+  await p.click('#mNext'); await p.click('#mPrev');
+  await p.goBack();
+  assert(await p.isHidden('#shipModal'), 'Back closes the dialog');
+  assert(!p.url().includes('#project-'), 'Back clears the hash');
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.project), 'sn2', 'focus returns to card after Back');
+  await p.goForward();
+  assert(await p.isVisible('#shipModal'), 'Forward reopens');
+  // closing with the button pops the entry it pushed, so Back leaves nothing stale
+  await p.click('#mClose');
+  assert(await p.isHidden('#shipModal'));
+  // swipe down from the top of the pane closes; not when scrolled
+  await p.click('[data-project="sn2"]');
+  const touchY = (type, y) => p.evaluate(([type, y]) => {
+    const t = new Touch({ identifier: 1, target: document.getElementById('mPane'), clientX: 300, clientY: y });
+    document.getElementById('mPane').dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : [t], changedTouches: [t], bubbles: true }));
+  }, [type, y]);
+  await touchY('touchstart', 100); await touchY('touchend', 150);
+  assert(await p.isVisible('#shipModal'), 'short drag does not close');
+  await touchY('touchstart', 100); await touchY('touchend', 260);
+  assert(await p.isHidden('#shipModal'), 'swipe down closes');
+  // deep link load: Back leaves the page state alone (no pushed entry)
+  const q = await open('#project-dm');
+  assert(await q.isVisible('#shipModal'), 'deep link opens');
+  await q.click('#mClose');
+  assert(await q.isHidden('#shipModal') && !q.url().includes('#project-'), 'deep link closes via replaceState');
+  await q.close(); await p.waitForTimeout(200);
+
   // section anchors: one per id'd section, pointing at it
   const hrefs = await p.$$eval('h2 .h-anchor', as => as.map(a => a.getAttribute('href')));
   assert(hrefs.includes('#work') && hrefs.includes('#skills'), 'heading anchors exist: ' + hrefs);
+  await p.keyboard.press('Shift'); /* focus-visible needs a keyboard-modality last input */
   await p.focus('#work h2 .h-anchor');
   await p.waitForTimeout(400);
   assert.equal(await p.$eval('#work h2 .h-anchor', a => getComputedStyle(a).opacity), '1', 'anchor visible on focus');

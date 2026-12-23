@@ -831,7 +831,7 @@ function finishShip(){
   if (!mSkip.hidden) { mSkip.hidden = true; if (document.activeElement === mSkip || document.activeElement === document.body) document.getElementById('mClose').focus(); }
 }
 function clearShip(){ shipTimers.forEach(clearTimeout); shipTimers = []; }
-function openShip(key){
+function openShip(key, push){
   const d = SHIP[key]; if (!d) return;
   const wasHidden = modal.hidden;
   if (wasHidden) shipTrigger = document.activeElement;
@@ -849,7 +849,7 @@ function openShip(key){
   pane.scrollTop = 0;
   pane.classList.remove('enter'); void pane.offsetWidth; pane.classList.add('enter');
   shipKey = key; mSkip.hidden = true;
-  history.replaceState(null, '', '#project-' + key);
+  if (push && wasHidden) history.pushState({ ship: 1 }, '', '#project-' + key); else history.replaceState(history.state, '', '#project-' + key);
   if (reduced) return finishShip();
   mSkip.hidden = false;
   /* stage 1: type code */
@@ -876,14 +876,17 @@ function openShip(key){
   /* stage 3: live */
   function stage3(){ shipTimers.push(setTimeout(finishShip, 250)); }
 }
-function closeShip(){ clearShip(); setBgInert(false); modal.hidden = true; document.body.style.overflow = ''; if (/^#project-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); if (shipTrigger) shipTrigger.focus(); shipTrigger = null; }
+/* Back closes the dialog: a user-opened dialog owns one history entry, closing it pops that entry */
+function closeShip(){ if (!modal.hidden && history.state && history.state.ship) history.back(); else hideShip(); }
+function hideShip(){ if (modal.hidden) return; clearShip(); setBgInert(false); modal.hidden = true; document.body.style.overflow = ''; if (/^#project-/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search); if (shipTrigger) shipTrigger.focus(); shipTrigger = null; }
 document.querySelectorAll('.card.launch').forEach(c => {
-  c.addEventListener('click', ev => { if (ev.target.closest('a')) return; openShip(c.dataset.project); });
-  c.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openShip(c.dataset.project); } });
+  c.addEventListener('click', ev => { if (ev.target.closest('a')) return; openShip(c.dataset.project, true); });
+  c.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openShip(c.dataset.project, true); } });
 });
 /* deep link: #project-<key> opens that project's dialog (load + manual hash edits) */
 function openFromHash(){ const m = /^#project-(\w+)$/.exec(location.hash); if (m && SHIP[m[1]] && (modal.hidden || shipKey !== m[1])) openShip(m[1]); }
-addEventListener('hashchange', openFromHash); openFromHash();
+addEventListener('hashchange', openFromHash);
+addEventListener('popstate', () => { if (!/^#project-/.test(location.hash)) hideShip(); }); openFromHash();
 /* step to the neighbouring project (wraps around) */
 function stepShip(n){ const k = Object.keys(SHIP); openShip(k[(k.indexOf(shipKey) + n + k.length) % k.length]); }
 document.getElementById('mPrev').addEventListener('click', () => stepShip(-1));
@@ -900,10 +903,11 @@ mCopy.addEventListener('click', async () => {
 });
 /* touch: horizontal swipe on the pane steps between projects (not when it starts in the scrollable code block) */
 let swipe = null;
-pane.addEventListener('touchstart', ev => { swipe = ev.target.closest('.m-code') || ev.touches.length > 1 ? null : { x: ev.touches[0].clientX, y: ev.touches[0].clientY }; }, { passive: true });
+pane.addEventListener('touchstart', ev => { swipe = ev.target.closest('.m-code') || ev.touches.length > 1 ? null : { x: ev.touches[0].clientX, y: ev.touches[0].clientY, top: pane.scrollTop === 0 }; }, { passive: true });
 pane.addEventListener('touchend', ev => {
-  if (!swipe) return; const t = ev.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y; swipe = null;
+  if (!swipe) return; const swipe0 = swipe, t = ev.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y; swipe = null;
   if (Math.abs(dx) > 60 && Math.abs(dy) < 40) stepShip(dx < 0 ? 1 : -1);
+  else if (swipe0.top && dy > 90 && Math.abs(dx) < 40) closeShip(); /* swipe down from the top of the pane */
 });
 document.getElementById('mClose').addEventListener('click', closeShip);
 document.getElementById('mBack').addEventListener('click', closeShip);

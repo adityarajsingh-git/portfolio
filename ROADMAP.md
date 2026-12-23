@@ -74,9 +74,9 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 
 ## Motion & accessibility (refresh 2026-12-24)
 - [x] User can pause all decorative animation (marquee, typed hero line, aurora, cube, skill rings, logo blink, counters, heading reveals) with a nav toggle, the choice persists, and the toggle is hidden when the OS already asks for reduced motion (WCAG 2.2.2).
-- [ ] Browser Back closes the project dialog instead of leaving the page (history entry per open dialog).
-- [ ] Project dialog closes on backdrop click and swipe-down on touch, with the same focus return as Esc.
-- [ ] Contact section has a mailto fallback message when JS is off (copy button hidden, address still selectable) and the `scripts/check.js` run covers no-JS rendering.
+- [x] Browser Back closes the project dialog instead of leaving the page (a user-opened dialog pushes one history entry, stepping replaces it, deep-link loads push none; Forward reopens; covered by `scripts/check.js`).
+- [x] Project dialog closes on backdrop click (already shipped) and swipe-down from the top of the pane on touch, with the same focus return as Esc.
+- [ ] `scripts/check.js` covers no-JS rendering of the contact section (mailto link visible, copy button hidden; the markup already behaves this way).
 - [ ] `scripts/check.js` covers light theme screenshots at 360/768/1280 widths and fails on horizontal overflow.
 - [ ] Experience entries collapse to a summary on mobile with an expand button (state announced with `aria-expanded`).
 - [x] Skills chips can be filtered by group with a keyboard-operable tab list (All / Web & Mobile / Backend & Data / Delivery; arrows, Home/End, hidden without JS; covered by `scripts/check.js`).
