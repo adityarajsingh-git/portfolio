@@ -3,6 +3,7 @@
 const { chromium } = require('playwright-core');
 const path = require('path');
 const assert = require('assert');
+const fs = require('fs');
 const url = 'file://' + path.resolve(__dirname, '../index.html');
 
 (async () => {
@@ -143,6 +144,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   const hp = await open('#skills-backend');
   assert.deepEqual(await hp.$$eval('.sk-g', g => g.map(x => !x.hidden)), [false, true, false], 'deep link selects Backend');
   assert.equal(await hp.getAttribute('#skTab2', 'aria-selected'), 'true');
+  await hp.waitForTimeout(800);
   assert(await hp.evaluate(() => document.getElementById('skills').getBoundingClientRect().top < innerHeight / 2), 'deep link scrolls to skills');
   await hp.evaluate(() => { location.hash = '#skills-web'; });
   assert.deepEqual(await hp.$$eval('.sk-g', g => g.map(x => !x.hidden)), [true, false, false], 'hashchange selects Web');
@@ -431,8 +433,41 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     await kp.click('[data-project="sn2"]');
     await kp.keyboard.press('Shift+?');
     assert(!(await kp.$eval('#keys', e => e.open)), '? ignored while the project dialog is open');
+    await kp.keyboard.press('Control+k');
+    assert(!(await kp.$eval('#pal', e => e.open)), 'Ctrl+K ignored while the project dialog is open');
+    await kp.keyboard.press('Escape'); await kp.waitForTimeout(300);
+    // command palette
+    await kp.keyboard.press('Control+k');
+    assert(await kp.$eval('#pal', e => e.open), 'Ctrl+K opens the palette');
+    assert.equal(await kp.evaluate(() => document.activeElement.id), 'palIn', 'palette input is focused');
+    assert(await kp.$$eval('#palList [role=option]', e => e.length) >= 8, 'palette lists commands');
+    await kp.keyboard.type('zzzz');
+    assert(!(await kp.$eval('#palNone', e => e.hidden)), 'empty state shows for no matches');
+    await kp.keyboard.press('Enter');
+    assert(await kp.$eval('#pal', e => e.open), 'Enter with no matches does nothing');
+    await kp.fill('#palIn', 'theme');
+    assert.equal(await kp.$$eval('#palList [role=option]', e => e.length), 1, 'filter narrows the list');
+    assert.equal(await kp.textContent('#palSt'), '1 command', 'count announced');
+    const th2 = await kp.getAttribute('html', 'data-theme');
+    await kp.keyboard.press('Enter');
+    assert(!(await kp.$eval('#pal', e => e.open)), 'Enter closes the palette');
+    assert.notEqual(await kp.getAttribute('html', 'data-theme'), th2, 'theme command runs');
+    await kp.keyboard.press('Control+k');
+    await kp.fill('#palIn', 'project');
+    await kp.keyboard.press('ArrowDown'); await kp.keyboard.press('Enter');
+    assert(await kp.isVisible('#shipModal'), 'palette opens a project');
+    assert(kp.url().endsWith('#project-dm'), 'ArrowDown picked the second project');
+    await kp.keyboard.press('Escape'); await kp.waitForTimeout(300);
+    await kp.keyboard.press('Control+k');
+    await kp.fill('#palIn', 'skills');
+    await kp.keyboard.press('Enter'); await kp.waitForTimeout(600);
+    assert.equal(await kp.evaluate(() => (document.activeElement.closest('section') || {}).id + document.activeElement.tagName), 'skillsH2', 'section command focuses the heading');
+    await kp.keyboard.press('Control+k'); await kp.keyboard.press('Escape');
+    assert(!(await kp.$eval('#pal', e => e.open)), 'Esc closes the palette');
     // file:// has no Last-Modified, so the date stays hidden
-    assert(await kp.$eval('#upd', e => e.hidden), 'footer date hidden when host sends no Last-Modified');
+    // Chrome reports the file's mtime for file://, so the date shows unless the file was touched in the last minute
+    const fresh = Date.now() - fs.statSync(path.resolve(__dirname, '../index.html')).mtimeMs < 60000;
+    assert.equal(await kp.$eval('#upd', e => e.hidden), fresh, 'footer date follows the last-modified age');
     await kp.close();
   }
 
