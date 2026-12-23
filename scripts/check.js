@@ -388,6 +388,38 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     await cp.close();
   }
 
+  // back to top, shortcuts dialog, heading focus on anchor jumps, footer date
+  {
+    const kp = await open();
+    assert(await kp.$eval('#toTop', e => e.hidden), 'back-to-top hidden on the hero');
+    await kp.evaluate(() => scrollTo(0, 2500)); await kp.waitForTimeout(300);
+    assert(!(await kp.$eval('#toTop', e => e.hidden)), 'back-to-top shows after the hero');
+    await kp.click('#toTop'); await kp.waitForTimeout(1500);
+    assert.equal(await kp.evaluate(() => scrollY), 0, 'back-to-top scrolls to top');
+    assert.equal(await kp.evaluate(() => document.activeElement.className), 'logo', 'focus moves to the logo');
+    await kp.click('#navLinks a[href="#skills"]');
+    assert.equal(await kp.evaluate(() => (document.activeElement.closest('section') || {}).id + document.activeElement.tagName), 'skillsH2', 'nav jump focuses the section heading');
+    const th = await kp.getAttribute('html', 'data-theme');
+    await kp.keyboard.press('t');
+    assert.notEqual(await kp.getAttribute('html', 'data-theme'), th, 't toggles theme');
+    await kp.keyboard.press('Shift+?');
+    assert(await kp.$eval('#keys', e => e.open), '? opens shortcuts');
+    await kp.keyboard.press('t');
+    assert.notEqual(await kp.getAttribute('html', 'data-theme'), th, 't ignored while dialog open (theme stays flipped once)');
+    await kp.keyboard.press('Escape');
+    assert(!(await kp.$eval('#keys', e => e.open)), 'Esc closes shortcuts');
+    await kp.click('#keysBtn');
+    assert(await kp.$eval('#keys', e => e.open), 'footer button opens shortcuts');
+    await kp.click('#keysX');
+    assert.equal(await kp.evaluate(() => document.activeElement.id), 'keysBtn', 'focus returns to the footer button');
+    await kp.click('[data-project="sn2"]');
+    await kp.keyboard.press('Shift+?');
+    assert(!(await kp.$eval('#keys', e => e.open)), '? ignored while the project dialog is open');
+    // file:// has no Last-Modified, so the date stays hidden
+    assert(await kp.$eval('#upd', e => e.hidden), 'footer date hidden when host sends no Last-Modified');
+    await kp.close();
+  }
+
   // deep link
   p = await open('#project-sn2');
   assert(await p.isVisible('#shipModal'), 'deep link opens dialog');

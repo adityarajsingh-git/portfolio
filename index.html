@@ -237,6 +237,20 @@ html.js .copy-mail{display:inline-block}
 footer{padding:28px 0 44px}
 .f{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;color:var(--dim)}
 .f b{color:var(--amber-t);font-weight:400}
+.f button{background:none;border:0;padding:4px 2px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;display:none}
+html.js .f button{display:inline}
+.f button:hover{color:var(--amber-t)}
+h2:focus{outline:none}
+.to-top{position:fixed;right:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);z-index:40;width:44px;height:44px;border-radius:999px;border:1.5px solid var(--edge);background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);font-size:1.1rem;line-height:1;cursor:pointer}
+.to-top:hover{border-color:var(--amber);color:var(--amber)}
+.to-top[hidden]{display:none}
+dialog.keys{width:min(460px,calc(100% - 28px));padding:0;border:1px solid var(--edge);border-radius:20px;background:var(--bg);color:var(--text);box-shadow:0 40px 100px rgba(0,0,0,.6)}
+dialog.keys::backdrop{background:rgba(0,0,0,.62)}
+dialog.keys .m-bar{border-radius:20px 20px 0 0}
+.keys dl{margin:0;padding:6px clamp(14px,3vw,22px) 18px;display:grid;grid-template-columns:auto 1fr;gap:12px 18px;align-items:baseline;font-size:.9rem}
+.keys dt{white-space:nowrap}
+.keys dd{margin:0}
+kbd{font-family:var(--mono);font-size:.78rem;padding:2px 7px;border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;color:var(--ink)}
 :where(html.js) .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
 
@@ -339,7 +353,7 @@ html.still .m-live{opacity:1;transform:none;transition:none}
 @media print{
 #work,#experience,#skills{content-visibility:visible}
   html[data-theme]{--bg:#fff;--ink:#000;--text:#222;--dim:#555;--edge:#999;--edge-soft:#ccc;--glassbg:none;--shadow:none;--band:none}
-  nav,.aurora,#progress,.h-anchor,.cur-ring,.cube,.marquee,.cta,.device-area,.ring-stage,.kiosk,#copyMail,.modal,.skip{display:none!important}
+  nav,.aurora,#progress,.h-anchor,.cur-ring,.cube,.marquee,.cta,.device-area,.ring-stage,.kiosk,#copyMail,.modal,.skip,.to-top,.f button,dialog.keys{display:none!important}
   body{overflow:visible;font-size:10.5pt;line-height:1.45}
   *{animation:none!important;transition:none!important;backdrop-filter:none!important;box-shadow:none!important}
   .reveal,h2 .ch,.m-live{opacity:1!important;transform:none!important}
@@ -591,7 +605,22 @@ html.still .m-live{opacity:1;transform:none;transition:none}
 <footer class="wrap"><div class="f">
   <span>© 2026 Adityaraj Singh</span>
   <span>git commit -m <b>"better than yesterday"</b></span>
+  <span id="upd" hidden>Updated <time id="updT"></time></span>
+  <button type="button" id="keysBtn" aria-haspopup="dialog">Keyboard shortcuts (?)</button>
 </div></footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="Back to top" hidden>↑</button>
+
+<dialog class="keys" id="keys" aria-labelledby="keysT">
+  <div class="m-bar"><b id="keysT">Keyboard shortcuts</b><button class="m-close" id="keysX" type="button" aria-label="Close">×</button></div>
+  <dl>
+    <dt><kbd>?</kbd></dt><dd>Show this list</dd>
+    <dt><kbd>T</kbd></dt><dd>Switch light / dark theme</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close a dialog</dd>
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next project in the project dialog</dd>
+    <dt><kbd>Tab</kbd></dt><dd>Move between links and buttons; focus stays inside open dialogs</dd>
+  </dl>
+</dialog>
 
 <!-- SHIP-IT modal -->
 <div class="modal" id="shipModal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -994,6 +1023,46 @@ addEventListener('keydown', ev => {
   if (!pane.contains(document.activeElement) || (ev.shiftKey && document.activeElement === first)) { ev.preventDefault(); last.focus(); }
   else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
 });
+
+/* back to top: shown once the hero is scrolled past */
+{
+  const b = document.getElementById('toTop'), hero = document.querySelector('header');
+  new IntersectionObserver(([e]) => { b.hidden = e.isIntersecting; }).observe(hero);
+  b.addEventListener('click', () => {
+    scrollTo({ top: 0, behavior: (reduced || still()) ? 'auto' : 'smooth' });
+    document.querySelector('.logo').focus({ preventScroll: true });
+  });
+}
+/* footer: last-modified date from the server; hidden when the host sends none (lastModified then falls back to "now") */
+{
+  const d = new Date(document.lastModified);
+  if (!isNaN(d) && Date.now() - d > 60000) {
+    document.getElementById('updT').textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    document.getElementById('upd').hidden = false;
+  }
+}
+/* anchor jumps (nav, heading anchors) move focus to the section heading so screen readers announce the landing spot */
+document.querySelectorAll('section[id] h2').forEach(h => h.tabIndex = -1);
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a[href^="#"]'); if (!a || a.getAttribute('href').length < 2) return;
+  const sec = document.getElementById(decodeURIComponent(a.hash.slice(1))), h = sec && sec.matches('section[id]') && sec.querySelector('h2');
+  if (h) setTimeout(() => h.focus({ preventScroll: true })); /* after the browser's own fragment navigation, which would otherwise clear focus */
+});
+/* keyboard shortcuts dialog (native <dialog>: focus trap, Esc and focus return come from the browser) */
+{
+  const dlg = document.getElementById('keys'), btn = document.getElementById('keysBtn');
+  if (dlg.showModal) {
+    const open = () => { if (!dlg.open && modal.hidden) dlg.showModal(); };
+    btn.addEventListener('click', open);
+    document.getElementById('keysX').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+    addEventListener('keydown', ev => {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || dlg.open || !modal.hidden || ev.target.closest('input,textarea,select,[contenteditable]')) return;
+      if (ev.key === '?') { ev.preventDefault(); open(); }
+      else if (ev.key === 't' || ev.key === 'T') themeBtn.click();
+    });
+  } else btn.hidden = true;
+}
 </script>
 </body>
 </html>

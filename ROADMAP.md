@@ -99,12 +99,14 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 
 ## Contact & navigation (refresh 2026-12-24, part 3)
 - [x] Visitor can pick why they are writing (Roles / Side project / Just a chat) in the contact card and the email link opens with a matching subject and starter body; without JS it stays a plain mailto.
-- [ ] A "Back to top" button appears after the hero is scrolled past, is keyboard reachable, respects the pause-animations setting and is hidden in print.
-- [ ] Keyboard user can press `?` to see a short list of shortcuts (dialog arrows, Esc, theme) in an accessible dialog that traps focus and returns it.
-- [ ] Section jumps from the nav move focus to the target section heading so screen-reader users hear where they landed.
+- [x] A "Back to top" button appears after the hero is scrolled past, is keyboard reachable, respects the pause-animations setting and is hidden in print (focus moves to the logo link).
+- [x] Keyboard user can press `?` (or use the footer button) to see a short list of shortcuts (dialog arrows, Esc, theme) in an accessible native `<dialog>` that traps focus and returns it; `T` also toggles the theme. Ignored while the project dialog is open or with modifier keys.
+- [x] Section jumps from the nav and heading anchors move focus to the target section heading so screen-reader users hear where they landed.
 - [ ] Skills filter choice is reflected in the URL hash (`#skills-backend`) so a filtered view can be shared.
 - [ ] Browser check also runs the page at 200% zoom equivalent (640px viewport, 2x text) and asserts no clipped content.
-- [ ] Footer states when the page was last updated, taken from `document.lastModified`, so it never goes stale.
+- [x] Footer states when the page was last updated, taken from `document.lastModified`; hidden when the host sends no Last-Modified header (value would be "now").
+
+- [ ] Light theme visually checked for the back-to-top button and shortcuts dialog. (owner: needs eyes on a real browser)
 
 ## Shipped
 - Dark/light theme with persisted choice
