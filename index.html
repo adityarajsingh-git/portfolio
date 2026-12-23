@@ -20,7 +20,7 @@
 <style>
 :root{
   --amber:#d9a54f; --amber-hi:#eebd6a; --ember:#c2571a;
-  --amber-t:var(--amber); --amber-hi-t:var(--amber-hi);
+  --amber-t:var(--amber); --amber-hi-t:var(--amber-hi); --ember-t:#d8692a;
   --disp:'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 html[data-theme="dark"]{
@@ -34,7 +34,7 @@ html[data-theme="dark"]{
 }
 html[data-theme="light"]{
   color-scheme:light;
-  --bg:#f6f3ec; --ink:#171410; --text:#5b574e; --dim:#5f5a50; --amber-t:#7a4f09; --amber-hi-t:#6e4506;
+  --bg:#f6f3ec; --ink:#171410; --text:#5b574e; --dim:#5f5a50; --amber-t:#7a4f09; --amber-hi-t:#6e4506; --ember-t:#a04510;
   --glassbg:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.5));
   --edge:rgba(23,20,16,.16); --edge-soft:rgba(23,20,16,.09);
   --band:radial-gradient(1200px 500px at 50% 0%,rgba(217,165,79,.14),transparent 70%);
@@ -86,7 +86,7 @@ header{min-height:100svh;display:flex;flex-direction:column;justify-content:cent
 .eyebrow b{color:var(--amber-t);font-weight:500}
 h1{font-family:var(--disp);font-weight:800;color:var(--ink);font-size:clamp(2.4rem,7.8vw,6rem);letter-spacing:-2.5px;line-height:1.02;margin:16px auto 8px}
 .typeline{font-family:var(--disp);font-weight:600;font-size:clamp(1.05rem,3vw,1.8rem);color:var(--text);min-height:1.55em}
-.typeline .typed{background:linear-gradient(100deg,var(--amber-hi),var(--amber) 55%,var(--ember));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.typeline .typed{background:linear-gradient(100deg,var(--amber-hi-t),var(--amber-t) 55%,var(--ember-t));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .caret{display:inline-block;width:3px;height:1.05em;background:var(--amber);vertical-align:-.14em;margin-left:2px;animation:blink 1.05s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .lede{max-width:60ch;margin:20px auto 0;font-size:clamp(.9rem,2vw,1.08rem)}
@@ -124,7 +124,7 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .tag{font-family:var(--mono);font-size:.7rem;color:var(--text);border:1px solid var(--edge-soft);border-radius:7px;padding:4px 11px}
 .tag.on{color:var(--amber-t);border-color:rgba(217,165,79,.45)}
 .kiosk{background:var(--devbg);border:1px solid var(--edge-soft);border-radius:18px;padding:clamp(14px,2.4vw,22px);display:flex;flex-direction:column;gap:10px;color:#a5a29a}
-.kiosk .kb{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:.64rem;letter-spacing:2px;color:#67645d}
+.kiosk .kb{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:.64rem;letter-spacing:2px;color:#8a877f}
 .kiosk .kt{font-family:var(--disp);font-weight:600;color:#f5f2ea;font-size:clamp(.9rem,2vw,1.05rem)}
 .kiosk .kf{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 13px;font-size:.8rem}
 .kiosk .kf b{color:var(--amber);font-weight:500}
@@ -140,9 +140,9 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .pscreen .ph i{color:var(--amber);font-style:normal}
 .bub{border-radius:10px;padding:6px 9px;font-size:.54rem;line-height:1.45;max-width:88%}
 .bub.bot{background:#1b1d24;color:#b9b6ae}
-.bub.me{background:linear-gradient(100deg,var(--amber),var(--ember));color:#160f04;margin-left:auto;font-weight:600}
+.bub.me{background:linear-gradient(100deg,var(--amber),var(--ember));color:#000;margin-left:auto;font-weight:600}
 .browser3d{width:min(430px,52vw);background:var(--devbg);border:1.5px solid var(--edge);border-radius:14px;overflow:hidden;transform-style:preserve-3d;box-shadow:0 30px 64px rgba(0,0,0,.45);will-change:transform}
-.browser3d .bar{display:flex;gap:5px;align-items:center;padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--mono);font-size:.56rem;color:#67645d}
+.browser3d .bar{display:flex;gap:5px;align-items:center;padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--mono);font-size:.56rem;color:#8a877f}
 .browser3d .bar i{width:8px;height:8px;border-radius:50%;background:#2a2c33}
 .browser3d .bar i:nth-child(3){background:var(--amber)}
 .bpage{padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}

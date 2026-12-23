@@ -95,7 +95,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] `scripts/check.js` blocks Google Fonts and asserts the hero renders with the fallback stack, no page errors and no failed requests besides fonts.
 
 - [x] Contrast of text on gradient and glass backgrounds (hero, cards, stats, chips, gradient buttons) is measured from a screenshot with text hidden and the worst pixel under each text rect, in both themes at 1000/360px, guarded by `scripts/check.js`. Fixed: résumé size label in the glow button, light `--amber-t` and `--dim`.
-- [ ] Contrast of text inside decorative `role=img` mockups and gradient-clipped text (hero name, typed line) measured. (follow-up; those are skipped)
+- [x] Contrast of text inside decorative `role=img` mockups and gradient-clipped text (the hero typed line is the only clipped text; the name is solid) is measured in both themes at 1000/360px; clipped text is checked against every gradient stop. Fixed: mockup title bars (#67645d), phone user bubbles, typed-line gradient in light theme (1.5:1) via `--amber-t`/`--amber-hi-t`/new `--ember-t`.
 
 ## Shipped
 - Dark/light theme with persisted choice

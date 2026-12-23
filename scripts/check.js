@@ -197,7 +197,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
 
 
   // accessibility audit per theme: WCAG AA text contrast, visible focus ring, 24px targets (360px)
-  // Skips text on gradient backgrounds, decorative mockups (role=img), the blinking "_" and hidden "#" anchors.
+  // Skips text on gradient backgrounds (measured separately below), the blinking "_" and hidden "#" anchors.
   const contrast = () => {
     const parse = c => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
     const over = (f, k) => ({ r: f.r * f.a + k.r * (1 - f.a), g: f.g * f.a + k.g * (1 - f.a), b: f.b * f.a + k.b * (1 - f.a), a: 1 });
@@ -218,7 +218,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
       const el = n.parentElement;
       if (!n.textContent.trim() || seen.has(el)) continue;
       seen.add(el);
-      if (el.closest('[aria-hidden="true"],[hidden],[role="img"],.sr-only,.lc,.h-anchor,.m-pane')) continue;
+      if (el.closest('[aria-hidden="true"],[hidden],.sr-only,.lc,.h-anchor,.m-pane')) continue;
       const cs = getComputedStyle(el), r = el.getBoundingClientRect();
       if (cs.visibility === 'hidden' || !r.width || !r.height) continue;
       const bg = bgOf(el); if (!bg) continue;
@@ -231,16 +231,19 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     return out;
   };
   // text on gradient/glass backgrounds: collect text rects, hide all text, screenshot, sample the pixels
-  // under each rect and take the worst contrast. Gradient-clipped text (transparent fill) is skipped.
+  // under each rect and take the worst contrast. Gradient-clipped text is measured against each gradient stop.
   const gradientText = () => {
     const parse = c => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
     const items = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n; (n = w.nextNode());) {
       const el = n.parentElement;
       if (!n.textContent.trim()) continue;
-      if (el.closest('[aria-hidden="true"],[hidden],[role="img"],.sr-only,.lc,.h-anchor,.m-pane,.x-closed ul')) continue;
+      if (el.closest('[aria-hidden="true"],[hidden],.sr-only,.lc,.h-anchor,.m-pane,.x-closed ul')) continue;
       const cs = getComputedStyle(el);
-      if (cs.visibility === 'hidden' || cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)' || cs.color === 'rgba(0, 0, 0, 0)') continue;
+      if (cs.visibility === 'hidden' || cs.color === 'rgba(0, 0, 0, 0)') continue;
+      const clipped = cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)';
+      if (clipped && cs.backgroundImage === 'none') continue;
+      if (clipped) el.setAttribute('data-clip', '');
       let gradient = false, op = 1;
       for (let e = el; e; e = e.parentElement) {
         const c = getComputedStyle(e); op *= +c.opacity;
@@ -252,9 +255,10 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
       const rects = [...range.getClientRects()].filter(r => r.width > 1 && r.height > 1)
         .map(r => [r.left + scrollX, r.top + scrollY, r.width, r.height]);
       if (!rects.length) continue;
-      const fg = parse(cs.color); fg.a *= op;
+      const fgs = clipped ? cs.backgroundImage.match(/rgba?\([^)]*\)/g).map(parse) : [parse(cs.color)];
+      fgs.forEach(f => { f.a *= op; });
       const size = parseFloat(cs.fontSize), need = size >= 24 || (size >= 18.66 && +cs.fontWeight >= 700) ? 3 : 4.5;
-      items.push({ name: `${el.tagName}.${el.className} "${n.textContent.trim().slice(0, 24)}"`, fg, rects, need });
+      items.push({ name: `${el.tagName}.${el.className} "${n.textContent.trim().slice(0, 24)}"`, fgs, rects, need });
     }
     return items;
   };
@@ -269,9 +273,9 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
       for (const [x, y, w, h] of it.rects) {
         const X = Math.max(0, Math.floor(x)), Y = Math.max(0, Math.floor(y)), W = Math.min(img.width - X, Math.ceil(w)), H = Math.min(img.height - Y, Math.ceil(h));
         if (W <= 0 || H <= 0) continue;
-        const d = cx.getImageData(X, Y, W, H).data, a = it.fg.a;
-        for (let i = 0; i < d.length; i += 4) {
-          const L1 = lum(it.fg.r * a + d[i] * (1 - a), it.fg.g * a + d[i + 1] * (1 - a), it.fg.b * a + d[i + 2] * (1 - a)), L2 = lum(d[i], d[i + 1], d[i + 2]);
+        const d = cx.getImageData(X, Y, W, H).data;
+        for (const fg of it.fgs) for (let i = 0; i < d.length; i += 4) {
+          const a = fg.a, L1 = lum(fg.r * a + d[i] * (1 - a), fg.g * a + d[i + 1] * (1 - a), fg.b * a + d[i + 2] * (1 - a)), L2 = lum(d[i], d[i + 1], d[i + 2]);
           worst = Math.min(worst, (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05));
         }
       }
@@ -284,10 +288,10 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     await ap.goto(url);
     await ap.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
     await ap.addStyleTag({ content: '*{transition:none!important}.reveal{opacity:1!important;transform:none!important}' });
-    assert.deepEqual(await ap.evaluate(contrast), [], `contrast AA failures (${theme}, ${w}px)`);
+    { const bad = await ap.evaluate(contrast); assert.equal(bad.length, 0, `contrast AA failures (${theme}, ${w}px):\n  ` + bad.join('\n  ')); }
     {
       const items = await ap.evaluate(gradientText);
-      await ap.addStyleTag({ content: '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}nav{visibility:hidden!important}' });
+      await ap.addStyleTag({ content: '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}[data-clip]{background:none!important}nav{visibility:hidden!important}' });
       const png = (await ap.screenshot({ fullPage: true })).toString('base64');
       assert(items.length > 50, 'gradient text collected: ' + items.length);
       const bad = await ap.evaluate(sample, { png, items });
