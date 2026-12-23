@@ -707,6 +707,17 @@ document.querySelectorAll('section[id] h2').forEach(hd => {
   a.href = '#' + hd.closest('section').id; a.setAttribute('aria-label', 'Link to this section');
   hd.appendChild(a);
 });
+/* clicking a heading anchor also copies the section's full link (the jump itself still happens); fed back via the anchor glyph and a status line */
+{
+  const st = document.createElement('span'); st.className = 'sr-only'; st.setAttribute('role', 'status'); document.body.appendChild(st);
+  let t;
+  document.querySelectorAll('.h-anchor').forEach(a => a.addEventListener('click', async () => {
+    let ok = true;
+    try { await copyText(location.href.split('#')[0] + a.getAttribute('href'), a); } catch (e) { ok = false; }
+    a.textContent = ok ? '✓' : '!'; st.textContent = ok ? 'Section link copied' : 'Copy failed';
+    clearTimeout(t); t = setTimeout(() => { a.textContent = '#'; st.textContent = ''; }, 2000);
+  }));
+}
 
 /* theme toggle */
 const themeBtn = document.getElementById('themeBtn');

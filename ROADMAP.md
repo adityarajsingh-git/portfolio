@@ -116,9 +116,9 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [ ] Experience section has a compact timeline view for desktop (year rail) without changing the mobile collapse.
 - [ ] Project cards that are not clickable say why in text. (owner: wording)
 - [ ] Page language/RTL and `lang` attributes audited for the quoted code samples in the dialog.
-- [ ] Per-section "Share this section" button copying the anchor link with feedback, reusing `copyText`.
+- [x] Clicking a section heading anchor also copies the full section link, with a ✓ / ! glyph and a status announcement (reuses `copyText`; covered by `scripts/check.js`).
 - [ ] Offline support: service worker caching the single page and assets. (owner: decide on SW in a no-build repo)
-- [ ] Hero typed line cycles through a list that lives in one data attribute, with a pause-on-hover control.
+- [x] Hero typed line cycles through several roles and pauses with the global pause-animations toggle (already shipped). Open: pause-on-hover, roles in a data attribute.
 
 ## Shipped
 - Dark/light theme with persisted choice

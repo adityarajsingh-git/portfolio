@@ -92,6 +92,16 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await p.waitForTimeout(400);
   assert.equal(await p.$eval('#work h2 .h-anchor', a => getComputedStyle(a).opacity), '1', 'anchor visible on focus');
 
+  // clicking a heading anchor copies the full section link and shows feedback
+  await p.evaluate(() => { window.__clip = null; navigator.clipboard.writeText = t => { window.__clip = t; return Promise.resolve(); }; });
+  await p.click('#work h2 .h-anchor');
+  assert((await p.evaluate(() => window.__clip)).endsWith('#work'), 'anchor click copies section link');
+  assert.equal(await p.textContent('#work h2 .h-anchor'), '✓', 'anchor shows copied glyph');
+  assert.equal(await p.textContent('body > [role=status].sr-only'), 'Section link copied');
+  await p.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('no')); });
+  await p.click('#skills h2 .h-anchor');
+  assert.equal(await p.textContent('#skills h2 .h-anchor'), '!', 'anchor shows failure glyph');
+
   // theme toggle
   const before = await p.getAttribute('html', 'data-theme');
   await p.click('#themeBtn');
