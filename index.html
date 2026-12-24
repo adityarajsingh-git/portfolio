@@ -1279,7 +1279,11 @@ document.addEventListener('click', ev => {
           document.querySelector('.sk-tabs button')?.click();
           const f = document.querySelector('.sk-q'); if (!f) return;
           f.value = n; f.dispatchEvent(new Event('input'));
-          document.getElementById('skills').scrollIntoView(); f.focus({ preventScroll: true });
+          document.getElementById('skills').scrollIntoView();
+          /* also open the evidence panel: the chip with exactly this name is visible after the filter */
+          const chip = [...document.querySelectorAll('#skills .chip')].find(x => !x.hidden && (x.dataset.t || x.textContent) === n);
+          if (chip && chip.getAttribute('aria-pressed') === 'false') chip.click();
+          f.focus({ preventScroll: true });
         } });
       });
       /* project tech tags (the card's .stack line) open that project; typed-only */

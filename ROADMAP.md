@@ -155,4 +155,10 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 ## Skills evidence (2026-12-24)
 - [x] Visitor can click a skill chip to see which projects and roles on the page mention it; each entry jumps to the role heading, project card or opens the project dialog. Chips are toggle buttons (`aria-pressed`, one at a time), the count is announced via the skills status line, skills with no match say so, and the panel closes when a filter or search hides the chip. Matching reads the visible text (no second data copy); covered by `scripts/check.js`.
 - [ ] Skills chips and the evidence panel checked in the light theme on a real browser. (owner: needs eyes)
-- [ ] Skills evidence also reachable from the command palette ("Skill: X" shows the places instead of only filtering). 
+- [x] Skills evidence also reachable from the command palette: "Skill: X" filters the search and selects the chip, so the evidence panel opens and the count is announced; covered by `scripts/check.js`.
+
+## Next up (refresh 2026-12-24)
+- [ ] Skills deep link also selects the chip: `#skills?q=redux` with an exact skill name opens the evidence panel, so a shared link shows the places directly.
+- [ ] Evidence entries show a one-line snippet of the matching text, so the user sees why a project or role is listed.
+- [ ] Palette lists "Used in: X" results for a typed skill, jumping straight to each project or role.
+- [ ] Skills evidence panel keyboard walkthrough in `scripts/check.js` (Tab into the panel, Enter on an entry, focus lands on the target heading).
