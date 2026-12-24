@@ -1178,6 +1178,21 @@ document.addEventListener('click', ev => {
       cmds = [];
       document.querySelectorAll('#navLinks a').forEach(a => cmds.push({ l: 'Go to ' + a.textContent, k: 'section', run: () => a.click() }));
       document.querySelectorAll('.card.launch').forEach(c => cmds.push({ l: 'Open project: ' + c.querySelector('h3').textContent, k: 'project', run: () => openShip(c.dataset.project, true) }));
+      /* skills and roles are only listed once the user types (q:1), so the empty palette stays short */
+      const seen = new Set();
+      document.querySelectorAll('#skills .chip').forEach(c => {
+        const n = c.textContent; if (seen.has(n)) return; seen.add(n);
+        cmds.push({ l: 'Skill: ' + n, k: 'skills', q: 1, run: () => {
+          document.querySelector('.sk-tabs button')?.click();
+          const f = document.querySelector('.sk-q'); if (!f) return;
+          f.value = n; f.dispatchEvent(new Event('input'));
+          document.getElementById('skills').scrollIntoView(); f.focus({ preventScroll: true });
+        } });
+      });
+      document.querySelectorAll('.xrow').forEach(r => cmds.push({ l: 'Role: ' + r.querySelector('h3').textContent + ' · ' + r.querySelector('.org').textContent, k: 'experience', q: 1, run: () => {
+        const t = r.querySelector('.x-tog'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click();
+        const h = r.querySelector('h3'); h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true });
+      } }));
       cmds.push({ l: 'Copy email address', k: 'contact', run: () => copyBtn && copyBtn.click() });
       cmds.push({ l: 'Download résumé', k: 'contact', run: () => document.querySelector('a[download]').click() });
       cmds.push({ l: 'Switch light / dark theme', k: 'T', run: () => themeBtn.click() });
@@ -1186,7 +1201,7 @@ document.addEventListener('click', ev => {
     };
     const render = () => {
       const terms = inp.value.toLowerCase().split(/\s+/).filter(Boolean);
-      shown = cmds.filter(c => terms.every(t => (c.l + ' ' + c.k).toLowerCase().includes(t)));
+      shown = cmds.filter(c => (terms.length || !c.q) && terms.every(t => (c.l + ' ' + c.k).toLowerCase().includes(t)));
       // empty query: last-used command first (per tab session, so no persistence decision is needed)
       const last = !terms.length && shown.find(c => c.l === lastCmd);
       if (last) shown = [last, ...shown.filter(c => c !== last)];

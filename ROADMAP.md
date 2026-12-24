@@ -146,3 +146,8 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - Résumé download
 - Project "ship it" modal, 3D showcase, reduced-motion media query
 - html-validate gate config
+
+## Palette search (2026-12-24)
+- [x] Command palette finds skills and experience roles as the user types: "Skill: X" prefills the skills search and focuses it, "Role: …" opens a collapsed entry and focuses its heading; neither is listed while the query is empty; covered by `scripts/check.js`.
+- [ ] Palette also lists project tech tags (e.g. "React Native") that open the matching project.
+- [ ] Skills search term is reflected in the URL (`#skills?q=redux`) so a filtered view can be shared.

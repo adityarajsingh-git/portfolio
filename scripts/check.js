@@ -668,6 +668,24 @@ const step = name => { section = name; sections.push(name); };
   }
   await p.close();
 
+  // palette: skills and roles are searchable
+  step("palette: skills and roles are searchable");
+  p = await open();
+  await p.keyboard.press('Control+k');
+  assert.equal(await p.$$eval('#palList [role=option]', o => o.filter(x => /^(Skill|Role):/.test(x.textContent)).length), 0, 'skills and roles are hidden while the query is empty');
+  await p.fill('#palIn', 'redux');
+  assert.equal(await p.textContent('#palList [role=option]:first-child'), 'Skill: Reduxskills', 'skill result');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  assert.equal(await p.inputValue('.sk-q'), 'Redux', 'skills search is prefilled');
+  assert.equal(await p.$$eval('#skPanel .chip:not([hidden])', c => c.length), 1, 'only the chosen skill is shown');
+  assert.equal(await p.evaluate(() => document.activeElement.className), 'sk-q', 'skills search is focused');
+  await p.keyboard.press('Control+k');
+  await p.fill('#palIn', 'role docprime');
+  assert.match(await p.textContent('#palList [role=option]:first-child'), /^Role: .*Docprime/, 'role result');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => document.activeElement.tagName + document.activeElement.closest('.xrow').querySelector('.org').textContent.slice(0, 8)), 'H3Docprime', 'role heading is focused');
+  await p.close();
+
   // deep link
   step("deep link");
   p = await open('#project-sn2');
