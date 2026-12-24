@@ -235,6 +235,14 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{font-size:clamp(.78rem,1.7vw,.88rem);color:var(--ink);background:var(--glassbg);border:1px solid var(--edge-soft);backdrop-filter:blur(10px);border-radius:999px;padding:7px 16px;transition:border-color .2s,transform .2s}
 .chip:hover{border-color:rgba(217,165,79,.5);transform:translateY(-2px)}
+button.chip{font-family:inherit;cursor:pointer}
+button.chip[aria-pressed="true"]{border-color:var(--amber);background:rgba(217,165,79,.18)}
+.sk-used{margin:0 0 14px;padding:12px 16px;border:1px solid var(--edge);border-radius:14px;background:var(--glassbg);font-size:.85rem}
+.sk-used[hidden]{display:none}
+.sk-used p{margin:0;color:var(--dim)}
+.sk-used ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.sk-used button{font:inherit;color:var(--amber-t);background:none;border:1px solid var(--edge-soft);border-radius:999px;padding:5px 12px;min-height:28px;cursor:pointer}
+.sk-used button:hover{border-color:rgba(217,165,79,.5)}
 .chip mark{background:rgba(217,165,79,.28);color:inherit;border-radius:3px;padding:0 1px}
 .chip.hi{color:var(--amber-t);border-color:rgba(217,165,79,.42)}
 .contact-card{text-align:center;padding:clamp(32px,6vw,72px)}
@@ -366,8 +374,8 @@ html.still .m-live{opacity:1;transform:none;transition:none}
 
 /* ── print: clean ink-on-paper, single column ── */
 @media (forced-colors:active){
-  .glass,.card,.btn,.sk-tabs button,.chip,.x-tog,.copy-mail{border:1px solid CanvasText}
-  .sk-tabs button[aria-selected="true"],.sk-tabs button[aria-pressed="true"]{border-width:3px;forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .glass,.card,.btn,.sk-tabs button,.chip,.x-tog,.copy-mail,.sk-used button{border:1px solid CanvasText}
+  .sk-tabs button[aria-selected="true"],.sk-tabs button[aria-pressed="true"],button.chip[aria-pressed="true"]{border-width:3px;forced-color-adjust:none;background:Highlight;color:HighlightText}
   .typeline .typed{forced-color-adjust:none;background:none;-webkit-text-fill-color:currentColor;color:CanvasText}
   :focus-visible{outline:3px solid Highlight;outline-offset:2px}
 }
@@ -381,7 +389,7 @@ html.still .m-live{opacity:1;transform:none;transition:none}
   header{min-height:0;padding-block:0}
   .stats{grid-template-columns:repeat(4,1fr);margin-top:20px}
   .stat{padding:10px 12px}
-  #showcase3d,.secnum,.ring-hint,.sk-tabs,.sk-q,.sk-note,.socials .btn-glow{display:none!important}
+  #showcase3d,.secnum,.ring-hint,.sk-tabs,.sk-q,.sk-note,.sk-used,.socials .btn-glow{display:none!important}
   .contact-card{padding:0}
   .contact-card p{margin-bottom:6px}
   .contact-card [style]{margin-top:8px!important}
@@ -935,6 +943,57 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
     };
     addEventListener('hashchange', fromHash);
     pick(0); tabs.hidden = false; fromHash();
+  }
+}
+
+</script>
+<script>
+/* skills -> evidence: a chip becomes a toggle; selecting it lists the projects and roles on this page that mention the skill
+   (matched on the visible text, so nothing is maintained twice; longer chip names are masked so "React" does not match "React Native") */
+{
+  const chips = [...document.querySelectorAll('#skills .chip')], note = document.querySelector('.sk-note');
+  if (chips.length && note) {
+    const names = [...new Set(chips.map(c => c.dataset.t || c.textContent))];
+    const alias = { 'Tailwind CSS': ['tailwind'], 'REST APIs': ['rest api', 'rest apis'] };
+    const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const has = (text, n) => {
+      let t = text.toLowerCase();
+      names.filter(o => o !== n && o.toLowerCase().includes(n.toLowerCase())).forEach(o => { t = t.split(o.toLowerCase()).join(' '); });
+      return (alias[n] || [n.toLowerCase()]).some(a => new RegExp('(^|[^a-z0-9])' + esc(a) + '([^a-z0-9]|$)').test(t));
+    };
+    const box = document.createElement('div'), head = document.createElement('p'), ul = document.createElement('ul');
+    box.className = 'sk-used'; box.hidden = true; box.append(head, ul);
+    note.after(box);
+    let cur = null;
+    const clear = () => { if (cur) cur.setAttribute('aria-pressed', 'false'); cur = null; box.hidden = true; };
+    const where = n => {
+      const out = [];
+      document.querySelectorAll('#work .card').forEach(c => { if (has(c.textContent, n)) out.push({ l: c.querySelector('h3').textContent, k: 'project', run: () => {
+        if (c.classList.contains('launch')) { c.click(); return; }
+        const h = c.querySelector('h3'); h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true });
+      } }); });
+      document.querySelectorAll('.xrow').forEach(r => { if (has(r.textContent, n)) out.push({ l: r.querySelector('.org').textContent, k: 'role', run: () => {
+        const t = r.querySelector('.x-tog'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click();
+        const h = r.querySelector('h3'); h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true });
+      } }); });
+      return out;
+    };
+    chips.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = c.className; b.hidden = c.hidden; b.dataset.t = c.dataset.t || '';
+      if (!b.dataset.t) delete b.dataset.t;
+      b.append(...c.childNodes); b.setAttribute('aria-pressed', 'false'); c.replaceWith(b);
+      b.addEventListener('click', () => {
+        if (cur === b) { clear(); note.textContent = ''; return; }
+        clear(); cur = b; b.setAttribute('aria-pressed', 'true');
+        const n = b.dataset.t || b.textContent, hits = where(n);
+        head.textContent = hits.length ? n + ' shows up in ' + hits.length + (hits.length === 1 ? ' place:' : ' places:') : 'No project or role on this page mentions ' + n + ' yet.';
+        ul.replaceChildren(...hits.map(h => { const li = document.createElement('li'), a = document.createElement('button'); a.type = 'button'; a.textContent = h.l + ' · ' + h.k; a.addEventListener('click', h.run); li.appendChild(a); return li; }));
+        box.hidden = false; note.textContent = head.textContent;
+      });
+    });
+    /* the filter or search hiding the selected chip closes its panel */
+    new MutationObserver(() => { if (cur && cur.hidden) clear(); }).observe(document.getElementById('skPanel'), { attributes: true, attributeFilter: ['hidden'], subtree: true });
   }
 }
 

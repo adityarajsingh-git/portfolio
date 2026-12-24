@@ -210,6 +210,44 @@ const step = name => { section = name; sections.push(name); };
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no overflow at ' + w);
   }
   await p.close();
+  // skills evidence: a chip lists the projects and roles that mention it and each entry jumps there
+  step("skills evidence: a chip lists the projects and roles that mention it");
+  const ep = await open('#skills');
+  assert.equal(await ep.$$eval('#skPanel .chip', c => c.every(x => x.tagName === 'BUTTON' && x.getAttribute('aria-pressed') === 'false')), true, 'chips are toggle buttons');
+  assert(await ep.isHidden('.sk-used'), 'panel hidden until a chip is chosen');
+  await ep.click('#skPanel .chip:text-is("React")');
+  assert.equal(await ep.getAttribute('#skPanel .chip:text-is("React")', 'aria-pressed'), 'true');
+  let items = await ep.$$eval('.sk-used li', l => l.map(x => x.textContent));
+  assert(items.some(t => t.startsWith('StudyNotion v2')) && items.some(t => t.startsWith('DualMind')) && items.some(t => t.includes('PB Health')), 'React evidence: ' + items);
+  assert(!items.some(t => t.startsWith('Docprime App')), 'React must not match React Native');
+  assert((await ep.textContent('.sk-note')).startsWith('React shows up in'), 'status announces count');
+  await ep.click('#skPanel .chip:text-is("React Native")');
+  items = await ep.$$eval('.sk-used li', l => l.map(x => x.textContent));
+  assert(items.some(t => t.startsWith('Docprime App')) && !items.some(t => t.startsWith('DualMind')), 'React Native evidence: ' + items);
+  assert.equal(await ep.$$eval('#skPanel .chip[aria-pressed="true"]', c => c.length), 1, 'one chip selected at a time');
+  await ep.click('#skPanel .chip:text-is("Java")');
+  items = await ep.$$eval('.sk-used li', l => l.map(x => x.textContent));
+  assert(items.length && items.every(t => !t.startsWith('PB Health')), 'Java must not match JavaScript: ' + items);
+  await ep.click('#skPanel .chip:text-is("Postman")');
+  assert((await ep.textContent('.sk-used p')).startsWith('No project or role'), 'empty state');
+  assert.equal(await ep.$$eval('.sk-used li', l => l.length), 0);
+  // jump to a role and open a project from the list
+  await ep.click('#skPanel .chip:text-is("Redux")');
+  await ep.click('.sk-used li button');
+  assert.equal(await ep.evaluate(() => document.activeElement.tagName + ':' + document.activeElement.closest('.xrow')?.querySelector('.org').textContent), 'H3:Policybazaar for Business', 'role jump focuses its heading');
+  await ep.click('#skPanel .chip:text-is("DBeaver")'); // toggle off by clicking the selected chip
+  await ep.click('#skPanel .chip:text-is("React")');
+  await ep.click('.sk-used li:has-text("DualMind") button');
+  assert(await ep.isVisible('#shipModal') && ep.url().endsWith('#project-dm'), 'project entry opens its dialog');
+  await ep.keyboard.press('Escape');
+  // clicking the selected chip closes the panel; a search that hides it closes the panel too
+  await ep.click('#skPanel .chip:text-is("React")');
+  assert(await ep.isHidden('.sk-used'), 'second click closes');
+  await ep.click('#skPanel .chip:text-is("React")');
+  await ep.fill('.sk-q', 'mongo');
+  assert(await ep.isHidden('.sk-used'), 'hiding the chip closes the panel');
+  assert.equal(await ep.$$eval('#skPanel .chip[aria-pressed="true"]', c => c.length), 0);
+  await ep.close();
   // no JS: tabs hidden, every group visible
   step("no JS: tabs hidden, every group visible");
   const nj = await b.newContext({ javaScriptEnabled: false }); const np = await nj.newPage();

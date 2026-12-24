@@ -151,3 +151,8 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Command palette finds skills and experience roles as the user types: "Skill: X" prefills the skills search and focuses it, "Role: …" opens a collapsed entry and focuses its heading; neither is listed while the query is empty; covered by `scripts/check.js`.
 - [x] Palette also lists project tech tags ("Tech: React — StudyNotion v2", typed-only) that open the matching project; covered by `scripts/check.js`.
 - [x] Skills search term is reflected in the URL (`#skills-web?q=redux`, All = `#skills?q=redux`); deep links and hash edits fill the search, malformed encoding is ignored; covered by `scripts/check.js`.
+
+## Skills evidence (2026-12-24)
+- [x] Visitor can click a skill chip to see which projects and roles on the page mention it; each entry jumps to the role heading, project card or opens the project dialog. Chips are toggle buttons (`aria-pressed`, one at a time), the count is announced via the skills status line, skills with no match say so, and the panel closes when a filter or search hides the chip. Matching reads the visible text (no second data copy); covered by `scripts/check.js`.
+- [ ] Skills chips and the evidence panel checked in the light theme on a real browser. (owner: needs eyes)
+- [ ] Skills evidence also reachable from the command palette ("Skill: X" shows the places instead of only filtering). 
