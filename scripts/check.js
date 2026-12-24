@@ -499,6 +499,34 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     await kp.close();
   }
 
+  // hero roles: data-driven, stable sr label, hover pauses typing
+  {
+    const hp = await open();
+    assert.equal(await hp.$eval('#typed', e => e.getAttribute('aria-hidden')), 'true', 'typed text hidden from AT');
+    assert((await hp.$eval('#typeline .sr-only', e => e.textContent)).includes('REST APIs'), 'sr label lists roles');
+    assert.equal(await hp.$eval('#typeline', e => JSON.parse(e.dataset.roles).length), 4, 'roles from data attribute');
+    assert.equal(await hp.$eval('#mCode', e => e.translate + e.dir), 'falseltr', 'code sample not translated, ltr');
+    await hp.hover('#typeline');
+    const t1 = await hp.textContent('#typed'); await hp.waitForTimeout(2800);
+    assert.equal(await hp.textContent('#typed'), t1, 'typing paused while hovering');
+    await hp.mouse.move(5, 5); await hp.waitForTimeout(2800);
+    assert.notEqual(await hp.textContent('#typed'), t1, 'typing resumes after hover ends');
+    await hp.close();
+  }
+
+  // 200% zoom equivalent (640px viewport, 2x text): no horizontal overflow, no text past the viewport
+  {
+    const zc = await b.newContext({ viewport: { width: 640, height: 800 } }); const zp = await zc.newPage();
+    await zp.goto(url);
+    await zp.addStyleTag({ content: 'html{font-size:200%!important}.reveal{opacity:1!important;transform:none!important}' });
+    assert(await zp.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'zoom 200%: no horizontal overflow');
+    const out = await zp.evaluate(() => [...document.querySelectorAll('h1,h2,h3,p,li,.btn,.chip')]
+      .filter(e => e.offsetParent && !e.closest('[aria-hidden="true"]') && e.getBoundingClientRect().right > innerWidth + 1)
+      .map(e => e.tagName + '.' + e.className));
+    assert.deepEqual(out, [], 'zoom 200%: no text past the viewport');
+    await zc.close();
+  }
+
   // deep link
   p = await open('#project-sn2');
   assert(await p.isVisible('#shipModal'), 'deep link opens dialog');

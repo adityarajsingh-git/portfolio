@@ -420,7 +420,7 @@ html.still .m-live{opacity:1;transform:none;transition:none}
     <div class="avatar"><img src="avatar.webp" alt="Adityaraj Singh" width="360" height="360" fetchpriority="high"/><span class="dot" title="Open to interesting problems"></span></div>
     <div class="eyebrow">SDE 1 · Docprime — <b>Policybazaar.com</b> · Gurugram</div>
     <h1>Adityaraj Singh</h1>
-    <div class="typeline">I build <span class="typed" id="typed">web apps.</span><span class="caret" aria-hidden="true"></span></div>
+    <div class="typeline" id="typeline" data-roles='["web apps.","Android &amp; iOS apps.","REST APIs.","products, end to end."]'>I build <span class="typed" id="typed" aria-hidden="true">web apps.</span><span class="sr-only">web apps, Android &amp; iOS apps, REST APIs, and products, end to end.</span><span class="caret" aria-hidden="true"></span></div>
     <p class="lede">Full-stack, for real: React on the web, React Native on Android &amp; iOS, Java / .NET APIs behind them — owned end to end, from empty file to production.</p>
     <div class="cta">
       <a class="btn btn-glow" href="#work">Explore my work</a>
@@ -654,7 +654,7 @@ html.still .m-live{opacity:1;transform:none;transition:none}
   <div class="m-pane" id="mPane">
     <div class="m-bar"><span><b id="mTitle">project</b> · shipping…</span><span class="m-nav"><button id="mPrev" type="button" aria-label="Previous project">‹</button><span id="mPos" aria-hidden="true"></span><button id="mNext" type="button" aria-label="Next project">›</button></span><button class="m-skip" id="mSkip" type="button" hidden>Skip</button><button class="m-close" id="mClose" aria-label="Close">×</button></div>
     <div class="m-body">
-      <pre class="m-code" id="mCode"></pre>
+      <pre class="m-code" id="mCode" translate="no" dir="ltr"></pre>
       <div class="m-term" id="mTerm" aria-hidden="true"></div>
       <p class="sr-only" id="mSr" role="status"></p>
       <div class="m-live" id="mLive">
@@ -758,12 +758,15 @@ motionBtn.addEventListener('click', () => {
 });
 
 /* typing — starts full, never blank on load */
-const roles = ["web apps.", "Android & iOS apps.", "REST APIs.", "products, end to end."];
+const typeline = document.getElementById('typeline');
+const roles = JSON.parse(typeline.dataset.roles);
 const typedEl = document.getElementById('typed');
+let holdTyping = false; // hovering the line pauses it; keyboard users have the pause-animations toggle
+typeline.addEventListener('mouseenter', () => holdTyping = true); typeline.addEventListener('mouseleave', () => holdTyping = false);
 if (!reduced) {
   let ri = 0, ci = roles[0].length, deleting = false, first = true;
   (function tick(){
-    if (still()) return setTimeout(tick, 400); // paused: poll until resumed
+    if (still() || holdTyping) return setTimeout(tick, 400); // paused: poll until resumed
     const word = roles[ri];
     typedEl.textContent = word.slice(0, ci);
     if (first) { first = false; deleting = true; return setTimeout(tick, 2200); }

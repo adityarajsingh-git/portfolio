@@ -103,7 +103,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Keyboard user can press `?` (or use the footer button) to see a short list of shortcuts (dialog arrows, Esc, theme) in an accessible native `<dialog>` that traps focus and returns it; `T` also toggles the theme. Ignored while the project dialog is open or with modifier keys.
 - [x] Section jumps from the nav and heading anchors move focus to the target section heading so screen-reader users hear where they landed.
 - [x] Skills filter choice is reflected in the URL hash (`#skills-web`, `#skills-backend`, `#skills-delivery`; All = `#skills`) so a filtered view can be shared; deep links and hash edits select the tab and scroll to the section; covered by `scripts/check.js`.
-- [ ] Browser check also runs the page at 200% zoom equivalent (640px viewport, 2x text) and asserts no clipped content.
+- [x] Browser check also runs the page at 200% zoom equivalent (see part 5).
 - [x] Footer states when the page was last updated, taken from `document.lastModified`; hidden when the host sends no Last-Modified header (value would be "now").
 
 - [ ] Light theme visually checked for the back-to-top button and shortcuts dialog. (owner: needs eyes on a real browser)
@@ -111,20 +111,20 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 ## Navigation & power-user (refresh 2026-12-24, part 4)
 - [x] Visitor can press Ctrl/Cmd+K (or use a footer button) to open a command palette: type to filter, arrows + Enter to run. Commands: jump to a section, open a project, copy email, download résumé, toggle theme, pause animations, show shortcuts. Native `<dialog>`, listbox semantics, empty state "No matches", covered by `scripts/check.js`.
 - [x] Command palette appears in the shortcuts list and is announced to screen readers (result count via `role=status`).
-- [ ] Browser check also runs the page at 200% zoom equivalent (640px viewport, 2x text) and asserts no clipped content. (already listed above)
+- [x] Browser check also runs the page at 200% zoom equivalent (see part 5). (already listed above)
 - [x] Skills chips can be searched by typing in the skills section (search box combines with the group tabs; live count via `role=status`, empty state "No skills match", Escape clears; hidden without JS and in print; covered by `scripts/check.js`).
 - [x] Experience section is a vertical timeline on desktop (>=1100px: one column, rail with a dot per role); tablet/mobile keep the card grid and the mobile collapse. Covered by `scripts/check.js`; desktop `contain-intrinsic-size` re-measured (1263px).
 - [ ] Light theme timeline rail/dots checked on a real browser. (owner: needs eyes)
 - [ ] Project cards that are not clickable say why in text. (owner: wording)
-- [ ] Page language/RTL and `lang` attributes audited for the quoted code samples in the dialog.
+- [x] Code samples in the dialog are `translate="no"` / `dir="ltr"` (see part 5).
 - [x] Clicking a section heading anchor also copies the full section link, with a ✓ / ! glyph and a status announcement (reuses `copyText`; covered by `scripts/check.js`).
 - [ ] Offline support: service worker caching the single page and assets. (owner: decide on SW in a no-build repo)
 - [x] Hero typed line cycles through several roles and pauses with the global pause-animations toggle (already shipped). Open: pause-on-hover, roles in a data attribute.
 
 ## Hero, code samples & zoom (refresh 2026-12-24, part 5)
-- [ ] Hero typed line: roles live in markup (`data-roles`), typing pauses while the pointer or keyboard focus is on the line, and screen readers get a stable label instead of the changing text.
-- [ ] Code samples in the project dialog are marked `translate="no"` and `dir="ltr"` so page translation and RTL contexts do not mangle them.
-- [ ] Browser check runs the page at a 200% zoom equivalent (640px viewport, 2x text) and asserts no clipped content or horizontal overflow.
+- [x] Hero typed line: roles live in markup (`data-roles`), typing pauses while the pointer is on the line (keyboard users use the pause toggle), and screen readers get a stable label instead of the changing text.
+- [x] Code samples in the project dialog are marked `translate="no"` and `dir="ltr"` so page translation and RTL contexts do not mangle them.
+- [x] Browser check runs the page at a 200% zoom equivalent (640px viewport, 2x text) and asserts no clipped content or horizontal overflow.
 - [ ] Project dialog shows keyboard hints (arrows/Esc) as visible text on desktop.
 - [ ] Command palette remembers the last-used command and lists it first when the query is empty. (owner: decide whether to persist)
 - [ ] Contact topic choice survives reload (sessionStorage) and is reflected in the URL hash.
