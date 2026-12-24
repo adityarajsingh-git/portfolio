@@ -27,6 +27,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.equal(await p.$$eval('#mTerm span', e => e.length), 5, 'five terminal lines after skip');
   assert((await p.innerText('#mTerm')).includes('✅ live in production'), 'terminal final line');
   // replay restarts the animation; copy link puts a deep link on the clipboard
+  assert(await p.isVisible('.m-hint'), 'dialog shows keyboard hint on desktop');
   await p.click('#mReplay');
   assert(!(await p.$eval('#mLive', e => e.classList.contains('show'))), 'replay clears the final state');
   assert(await p.isVisible('#mSkip'), 'replay shows Skip');
@@ -509,6 +510,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     assert(!(await kp.$eval('#pal', e => e.open)), 'Enter closes the palette');
     assert.notEqual(await kp.getAttribute('html', 'data-theme'), th2, 'theme command runs');
     await kp.keyboard.press('Control+k');
+    assert.match(await kp.textContent('#palList [role=option]:first-child'), /theme.*recent/i, 'last-used command listed first');
     await kp.fill('#palIn', 'project');
     await kp.keyboard.press('ArrowDown'); await kp.keyboard.press('Enter');
     assert(await kp.isVisible('#shipModal'), 'palette opens a project');

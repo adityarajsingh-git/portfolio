@@ -125,8 +125,8 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Hero typed line: roles live in markup (`data-roles`), typing pauses while the pointer is on the line (keyboard users use the pause toggle), and screen readers get a stable label instead of the changing text.
 - [x] Code samples in the project dialog are marked `translate="no"` and `dir="ltr"` so page translation and RTL contexts do not mangle them.
 - [x] Browser check runs the page at a 200% zoom equivalent (640px viewport, 2x text) and asserts no clipped content or horizontal overflow.
-- [ ] Project dialog shows keyboard hints (arrows/Esc) as visible text on desktop.
-- [ ] Command palette remembers the last-used command and lists it first when the query is empty. (owner: decide whether to persist)
+- [x] Project dialog shows keyboard hints (arrows/Esc) as visible text on desktop (hidden on touch).
+- [x] Command palette lists the last-used command first (marked "recent") when the query is empty; remembered per tab session via sessionStorage, so nothing persists across visits.
 - [x] Contact topic choice survives reload (sessionStorage) and is reflected in the URL hash (`#contact-roles|project|chat`; a hash link wins over the stored choice).
 - [x] Skills search highlights the matched text in each chip (`<mark>`).
 - [x] Experience: Show/Hide all details button on phones (desktop always shows every entry, so no button there).
