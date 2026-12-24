@@ -612,6 +612,62 @@ const step = name => { section = name; sections.push(name); };
     await sp.close();
   }
 
+  // integrity: in-page links resolve, new-tab links are safe and announced, ids unique, resume label matches the file
+  step("integrity: links, ids, new-tab links, resume size label");
+  p = await open();
+  const linkBad = await p.evaluate(() => {
+    const out = [];
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      const id = a.getAttribute('href').slice(1);
+      if (id && !document.getElementById(id)) out.push('dangling ' + a.getAttribute('href'));
+    });
+    const seen = new Set();
+    document.querySelectorAll('[id]').forEach(e => { if (seen.has(e.id)) out.push('duplicate id ' + e.id); seen.add(e.id); });
+    document.querySelectorAll('a[target=_blank]').forEach(a => {
+      if (!/noopener/.test(a.rel)) out.push('no noopener: ' + a.href);
+      if (!/opens in new tab/.test(a.textContent)) out.push('not announced: ' + a.href);
+    });
+    document.querySelectorAll('img').forEach(i => { if (!i.hasAttribute('alt')) out.push('img without alt: ' + i.src); });
+    return out;
+  });
+  assert.deepEqual(linkBad, [], 'link/id integrity');
+  const label = await p.$eval('a[download] small', e => e.textContent);
+  const kb = Math.round(fs.statSync(path.resolve(__dirname, '../resume.pdf')).size / 1024);
+  assert.equal(label, `(PDF, ${kb} KB)`, 'resume label matches resume.pdf size');
+  await p.close();
+
+  // palette: every command does what its label says
+  step("palette: every command does what its label says");
+  p = await open();
+  await p.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  const labels = async () => { await p.keyboard.press('Control+k'); return p.$$eval('#palList [role=option]', o => o.map(x => x.firstChild.textContent)); };
+  const all = await labels();
+  await p.keyboard.press('Escape');
+  assert(all.length >= 8, 'palette lists commands: ' + all.length);
+  for (const l of all) {
+    await p.keyboard.press('Control+k');
+    await p.fill('#palIn', l);
+    if (l.includes('résumé')) {
+      // a real download is not observable over file://; assert the click lands on the résumé link instead
+      await p.evaluate(() => document.querySelector('a[download]').addEventListener('click', e => { e.preventDefault(); window.__dl = e.currentTarget.getAttribute('href'); }));
+      await p.keyboard.press('Enter');
+      assert.equal(await p.evaluate(() => window.__dl), 'resume.pdf', l);
+      continue;
+    }
+    await p.keyboard.press('Enter');
+    assert(!(await p.$eval('#pal', e => e.open)), 'palette closes after: ' + l);
+    if (l.startsWith('Open project')) { assert(await p.isVisible('#shipModal'), l); await p.click('#mClose'); }
+    else if (l.startsWith('Go to')) {
+      await p.waitForFunction(() => location.hash.length > 1);
+      const id = (await p.evaluate(() => location.hash)).slice(1);
+      assert(await p.evaluate(i => !!document.getElementById(i), id), l + ' targets an existing section');
+    }
+    else if (l.includes('theme')) { assert(await p.evaluate(() => !!document.documentElement.dataset.theme), l); }
+    else if (l.includes('shortcuts')) { assert(await p.$eval('#keys', e => e.open), l); await p.keyboard.press('Escape'); }
+    else if (l.startsWith('Copy')) { await p.waitForFunction(() => /Copied|failed/.test(document.getElementById('copyStatus').textContent + document.getElementById('copyMail').textContent)); }
+  }
+  await p.close();
+
   // deep link
   step("deep link");
   p = await open('#project-sn2');

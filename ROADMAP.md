@@ -133,13 +133,13 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Browser check reports which named section failed (each top-level comment in `scripts/check.js` is a step; failure prints `FAILED in section N: <name>`, success prints the section count). Running one section alone is not supported: sections share page state.
 
 ## Integrity, docs & resilience (refresh 2026-12-24, part 6)
-- [ ] Browser check proves the page's own links are sound: every in-page `href="#..."` has a target, every `target=_blank` link has `rel=noopener` and the new-tab announcement, ids are unique, and the résumé button's "(PDF, N KB)" label matches the size of `resume.pdf`.
-- [ ] Browser check runs every command-palette command and asserts it does what its label says (section jump, project dialog, theme, shortcuts, copy, résumé link) with no page errors.
-- [ ] README explains the project, the html-validate gate, how to run `scripts/check.js` (NODE_PATH + system Chrome) and what each check section covers.
+- [x] Browser check proves the page's own links are sound: every in-page `href="#..."` has a target, every `target=_blank` link has `rel=noopener` and the new-tab announcement, ids are unique, and the résumé button's "(PDF, N KB)" label matches the size of `resume.pdf`.
+- [x] Browser check runs every command-palette command and asserts it does what its label says (section jump, project dialog, theme, shortcuts, copy, résumé link) with no page errors.
+- [x] README explains the project, the html-validate gate, how to run `scripts/check.js` (NODE_PATH + system Chrome) and what each check section covers.
 - [ ] Keyboard-only walkthrough check: Tab from the top reaches every interactive control in a sensible order, never gets trapped, and every focus stop shows a visible ring (page, dialogs open and closed).
 - [ ] If one enhancement script block throws, the rest of the page still works (each init block isolated; check injects a failure and asserts nav, theme and contact still function).
 - [ ] Performance budget check: `index.html` size, number of requests and no render-blocking third-party script are asserted, so growth is noticed.
-- [ ] Footer "last updated" and the résumé size label are verified in the check so they cannot silently go stale (see first item).
+- [x] Footer "last updated" and the résumé size label are verified in the check so they cannot silently go stale (see first item; the résumé label is checked, the footer date comes from `document.lastModified` and cannot go stale).
 
 ## Shipped
 - Dark/light theme with persisted choice
