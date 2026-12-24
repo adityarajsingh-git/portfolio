@@ -248,6 +248,27 @@ const step = name => { section = name; sections.push(name); };
   assert(await ep.isHidden('.sk-used'), 'hiding the chip closes the panel');
   assert.equal(await ep.$$eval('#skPanel .chip[aria-pressed="true"]', c => c.length), 0);
   await ep.close();
+  // evidence v2: snippets, deep link selects the chip, keyboard walkthrough
+  step("skills evidence: snippets, deep link selects the chip, keyboard walkthrough");
+  const dp = await open('#skills?q=redux');
+  assert.equal(await dp.getAttribute('#skPanel .chip:visible', 'aria-pressed'), 'true', 'exact skill in the hash selects its chip');
+  assert(await dp.isVisible('.sk-used'), 'shared link shows the evidence panel');
+  const snips = await dp.$$eval('.sk-used li', l => l.map(x => x.querySelector('.sk-snip')?.textContent || ''));
+  assert(snips.length && snips.every(t => /redux/i.test(t) && t.length <= 120), 'every entry has a snippet that mentions the skill: ' + snips);
+  const pt = await open('#skills?q=redu');
+  assert.equal(await pt.$$eval('#skPanel .chip[aria-pressed="true"]', c => c.length), 0, 'partial term filters but selects nothing');
+  assert(await pt.isHidden('.sk-used'));
+  await pt.close();
+  await dp.evaluate(() => { location.hash = '#skills-web?q=React'; });
+  assert.equal(await dp.$$eval('#skPanel .chip[aria-pressed="true"]', c => c.map(x => x.textContent).join()), 'React', 'hashchange selects the chip');
+  await dp.close();
+  const kp = await open('#skills?q=redux');
+  await kp.focus('.sk-q'); // the panel sits between the search box and the chips
+  await kp.keyboard.press('Tab');
+  assert.equal(await kp.evaluate(() => !!document.activeElement.closest('.sk-used')), true, 'Tab moves from the search box into the panel');
+  await kp.keyboard.press('Enter');
+  assert.equal(await kp.evaluate(() => document.activeElement.tagName), 'H3', 'Enter on an entry focuses the target heading');
+  await kp.close();
   // no JS: tabs hidden, every group visible
   step("no JS: tabs hidden, every group visible");
   const nj = await b.newContext({ javaScriptEnabled: false }); const np = await nj.newPage();

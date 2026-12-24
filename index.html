@@ -240,7 +240,9 @@ button.chip[aria-pressed="true"]{border-color:var(--amber);background:rgba(217,1
 .sk-used{margin:0 0 14px;padding:12px 16px;border:1px solid var(--edge);border-radius:14px;background:var(--glassbg);font-size:.85rem}
 .sk-used[hidden]{display:none}
 .sk-used p{margin:0;color:var(--dim)}
-.sk-used ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.sk-used ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sk-used li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.sk-snip{color:var(--dim);font-size:.8rem;min-width:0;flex:1 1 220px}
 .sk-used button{font:inherit;color:var(--amber-t);background:none;border:1px solid var(--edge-soft);border-radius:999px;padding:5px 12px;min-height:28px;cursor:pointer}
 .sk-used button:hover{border-color:rgba(217,165,79,.5)}
 .chip mark{background:rgba(217,165,79,.28);color:inherit;border-radius:3px;padding:0 1px}
@@ -966,13 +968,19 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
     note.after(box);
     let cur = null;
     const clear = () => { if (cur) cur.setAttribute('aria-pressed', 'false'); cur = null; box.hidden = true; };
+    /* one line of the visible text that mentions the skill, so the user sees why the entry is listed */
+    const snip = (el, n) => {
+      const x = [...el.querySelectorAll('li,p,.stack')].find(e => has(e.textContent, n));
+      const t = x ? x.textContent.replace(/\s+/g, ' ').trim() : '';
+      return t.length > 120 ? t.slice(0, 119).trimEnd() + '…' : t;
+    };
     const where = n => {
       const out = [];
-      document.querySelectorAll('#work .card').forEach(c => { if (has(c.textContent, n)) out.push({ l: c.querySelector('h3').textContent, k: 'project', run: () => {
+      document.querySelectorAll('#work .card').forEach(c => { if (has(c.textContent, n)) out.push({ l: c.querySelector('h3').textContent, k: 'project', s: snip(c, n), run: () => {
         if (c.classList.contains('launch')) { c.click(); return; }
         const h = c.querySelector('h3'); h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true });
       } }); });
-      document.querySelectorAll('.xrow').forEach(r => { if (has(r.textContent, n)) out.push({ l: r.querySelector('.org').textContent, k: 'role', run: () => {
+      document.querySelectorAll('.xrow').forEach(r => { if (has(r.textContent, n)) out.push({ l: r.querySelector('.org').textContent, k: 'role', s: snip(r, n), run: () => {
         const t = r.querySelector('.x-tog'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click();
         const h = r.querySelector('h3'); h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true });
       } }); });
@@ -988,11 +996,19 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
         clear(); cur = b; b.setAttribute('aria-pressed', 'true');
         const n = b.dataset.t || b.textContent, hits = where(n);
         head.textContent = hits.length ? n + ' shows up in ' + hits.length + (hits.length === 1 ? ' place:' : ' places:') : 'No project or role on this page mentions ' + n + ' yet.';
-        ul.replaceChildren(...hits.map(h => { const li = document.createElement('li'), a = document.createElement('button'); a.type = 'button'; a.textContent = h.l + ' · ' + h.k; a.addEventListener('click', h.run); li.appendChild(a); return li; }));
+        ul.replaceChildren(...hits.map(h => { const li = document.createElement('li'), a = document.createElement('button'); a.type = 'button'; a.textContent = h.l + ' · ' + h.k; a.addEventListener('click', h.run); li.appendChild(a); if (h.s) { const m = document.createElement('span'); m.className = 'sk-snip'; m.textContent = h.s; li.appendChild(m); } return li; }));
         box.hidden = false; note.textContent = head.textContent;
       });
     });
     /* the filter or search hiding the selected chip closes its panel */
+    /* a link like #skills?q=redux whose term is exactly a skill name also selects that chip (runs after the filter script's own hash handler) */
+    const fromHash = () => {
+      const m = /^#skills[^?]*\?q=(.*)$/.exec(location.hash); let t = '';
+      try { t = m ? decodeURIComponent(m[1]).trim().toLowerCase() : ''; } catch (e) {}
+      const b = t && chips.length && [...document.querySelectorAll('#skills .chip')].find(x => !x.hidden && (x.dataset.t || x.textContent).toLowerCase() === t);
+      if (b && b.getAttribute('aria-pressed') === 'false') b.click();
+    };
+    addEventListener('hashchange', fromHash); fromHash();
     new MutationObserver(() => { if (cur && cur.hidden) clear(); }).observe(document.getElementById('skPanel'), { attributes: true, attributeFilter: ['hidden'], subtree: true });
   }
 }
