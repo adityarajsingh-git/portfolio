@@ -149,5 +149,5 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 
 ## Palette search (2026-12-24)
 - [x] Command palette finds skills and experience roles as the user types: "Skill: X" prefills the skills search and focuses it, "Role: …" opens a collapsed entry and focuses its heading; neither is listed while the query is empty; covered by `scripts/check.js`.
-- [ ] Palette also lists project tech tags (e.g. "React Native") that open the matching project.
-- [ ] Skills search term is reflected in the URL (`#skills?q=redux`) so a filtered view can be shared.
+- [x] Palette also lists project tech tags ("Tech: React — StudyNotion v2", typed-only) that open the matching project; covered by `scripts/check.js`.
+- [x] Skills search term is reflected in the URL (`#skills-web?q=redux`, All = `#skills?q=redux`); deep links and hash edits fill the search, malformed encoding is ignored; covered by `scripts/check.js`.

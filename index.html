@@ -890,14 +890,16 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
       });
       note.textContent = n ? (t ? n + (n === 1 ? ' skill matches' : ' skills match') : '') : 'No skills match "' + q.value.trim() + '".';
     };
-    q.addEventListener('input', apply);
-    q.addEventListener('keydown', e => { if (e.key === 'Escape' && q.value) { q.value = ''; apply(); e.stopPropagation(); } });
+    /* URL mirrors tab + search: #skills-web?q=redux (All = #skills); replaceState, so no history entries or hashchange */
+    const sync = () => { const v = q.value.trim(); history.replaceState(history.state, '', (cur ? '#skills-' + slugs[cur] : '#skills') + (v ? '?q=' + encodeURIComponent(v) : '')); };
+    q.addEventListener('input', () => { apply(); sync(); });
+    q.addEventListener('keydown', e => { if (e.key === 'Escape' && q.value) { q.value = ''; apply(); sync(); e.stopPropagation(); } });
     const pick = (i, focus, user) => {
       btns.forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; });
       cur = i; apply();
       panel.setAttribute('aria-labelledby', 'skTab' + i);
       if (focus) btns[i].focus();
-      if (user) history.replaceState(history.state, '', i ? '#skills-' + slugs[i] : '#skills');
+      if (user) sync();
     };
     tabs.addEventListener('click', e => { const i = btns.indexOf(e.target.closest('button')); if (i >= 0) pick(i, false, true); });
     tabs.addEventListener('keydown', e => {
@@ -907,9 +909,12 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
     });
     /* hash <-> filter: #skills-backend selects the tab (slug = first word of the group name) */
     const fromHash = () => {
-      const m = /^#skills-(\w+)$/.exec(location.hash), i = m ? slugs.indexOf(m[1]) : -1;
+      const m = /^#skills(?:-(\w+))?(?:\?q=(.*))?$/.exec(location.hash);
+      if (!m || !(m[1] || m[2])) return;
+      const i = m[1] ? slugs.indexOf(m[1]) : 0;
       if (i < 0) return;
-      pick(i); document.getElementById('skills').scrollIntoView();
+      let t = ''; try { t = decodeURIComponent(m[2] || '').slice(0, 60); } catch (e) {}
+      q.value = t; pick(i); document.getElementById('skills').scrollIntoView();
     };
     addEventListener('hashchange', fromHash);
     pick(0); tabs.hidden = false; fromHash();
@@ -1188,6 +1193,11 @@ document.addEventListener('click', ev => {
           f.value = n; f.dispatchEvent(new Event('input'));
           document.getElementById('skills').scrollIntoView(); f.focus({ preventScroll: true });
         } });
+      });
+      /* project tech tags (the card's .stack line) open that project; typed-only */
+      document.querySelectorAll('.card.launch').forEach(c => {
+        const s = c.querySelector('.stack'), h = c.querySelector('h3').textContent;
+        if (s) s.textContent.split('·').map(t => t.trim()).filter(Boolean).forEach(t => cmds.push({ l: 'Tech: ' + t + ' — ' + h, k: 'project', q: 1, run: () => openShip(c.dataset.project, true) }));
       });
       document.querySelectorAll('.xrow').forEach(r => cmds.push({ l: 'Role: ' + r.querySelector('h3').textContent + ' · ' + r.querySelector('.org').textContent, k: 'experience', q: 1, run: () => {
         const t = r.querySelector('.x-tog'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click();
