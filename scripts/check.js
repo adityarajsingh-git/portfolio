@@ -187,6 +187,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   p = await open();
   const lis = () => p.$$eval('.xrow ul', u => u.map(x => x.offsetParent !== null));
   assert(!(await p.isVisible('.x-tog')), 'no toggle on desktop');
+  assert(!(await p.isVisible('.x-all')), 'no show-all on desktop');
   assert.deepEqual(await lis(), [true, true, true], 'all bullets visible on desktop');
   // timeline: one column with a dot per role at >=1100px, card grid below
   const xcols = () => p.$$eval('.xrow', r => new Set(r.map(x => Math.round(x.getBoundingClientRect().left))).size);
@@ -205,10 +206,24 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.deepEqual(await lis(), [true, true, false], 'toggle expands entry');
   await tog.click();
   assert.deepEqual(await lis(), [true, false, false], 'toggle collapses entry');
+  // show/hide all: label follows the per-entry state, hidden on desktop
+  const xall = p.locator('.x-all');
+  assert.equal((await xall.textContent()), 'Show all details');
+  await xall.click();
+  assert.deepEqual(await lis(), [true, true, true], 'show all opens every entry');
+  assert.equal((await xall.textContent()), 'Hide all details');
+  await p.locator('.xrow').nth(2).locator('.x-tog').click();
+  assert.equal((await xall.textContent()), 'Show all details', 'label resets when one entry closes');
+  await p.locator('.xrow').nth(2).locator('.x-tog').click();
+  await xall.click();
+  assert.deepEqual(await lis(), [false, false, false], 'hide all closes every entry');
+  await xall.click(); await p.locator('.xrow').nth(1).locator('.x-tog').click(); await p.locator('.xrow').nth(2).locator('.x-tog').click();
+  assert.deepEqual(await lis(), [true, false, false], 'back to newest-only');
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no overflow with experience at 360');
   await p.emulateMedia({ media: 'print' });
   assert.deepEqual(await lis(), [true, true, true], 'print shows every bullet');
   assert(!(await p.isVisible('.x-tog')), 'print hides toggles');
+  assert(!(await p.isVisible('.x-all')), 'print hides show-all');
   await p.close();
   const nj2 = await b.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 800 } }); const np2 = await nj2.newPage();
   await np2.goto(url);
@@ -228,6 +243,19 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.equal(await tpc.getAttribute('#topics button:nth-child(1)', 'aria-pressed'), 'false');
   await tpc.click('#topics button:nth-child(2)');
   assert.equal(await href(), plain, 'toggling off restores the plain mailto');
+  assert(tpc.url().endsWith('#contact'), 'toggling off clears the topic hash');
+  // choice survives reload (hash) and a fresh visit without hash (sessionStorage); a hash link wins; bad slug is ignored
+  await tpc.click('#topics button:nth-child(3)');
+  assert(tpc.url().endsWith('#contact-chat'), 'topic click sets hash');
+  await tpc.reload();
+  assert.equal(await tpc.getAttribute('#topics button:nth-child(3)', 'aria-pressed'), 'true', 'topic restored from hash after reload');
+  await tpc.goto(url);
+  assert.equal(await tpc.getAttribute('#topics button:nth-child(3)', 'aria-pressed'), 'true', 'topic restored from sessionStorage');
+  assert(decodeURIComponent(await href()).includes('Saying hi'), 'restored topic pre-fills mailto');
+  await tpc.goto(url + '#contact-roles'); await tpc.reload();
+  assert.equal(await tpc.getAttribute('#topics button:nth-child(1)', 'aria-pressed'), 'true', 'hash link wins over stored topic');
+  await tpc.evaluate(() => { location.hash = '#contact-bogus'; });
+  assert.equal(await tpc.getAttribute('#topics button:nth-child(1)', 'aria-pressed'), 'true', 'unknown topic slug ignored');
   await tpc.close();
 
   // no JS: contact section still offers the mailto link, copy button stays hidden
@@ -525,6 +553,20 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
       .map(e => e.tagName + '.' + e.className));
     assert.deepEqual(out, [], 'zoom 200%: no text past the viewport');
     await zc.close();
+  }
+
+  // skills search highlights the matched text and keeps labels intact
+  {
+    const sp = await open('#skills');
+    await sp.fill('.sk-q', 'rea');
+    const marks = await sp.$$eval('.chip:not([hidden]) mark', m => m.map(x => x.textContent.toLowerCase()));
+    assert(marks.length > 0 && marks.every(x => x === 'rea'), 'matched text wrapped in mark');
+    assert(await sp.$$eval('.chip:not([hidden])', c => c.every(x => x.textContent.toLowerCase().includes('rea'))), 'labels unchanged by highlight');
+    await sp.fill('.sk-q', 'react');
+    assert(await sp.$$eval('.chip:not([hidden]) mark', m => m.every(x => x.textContent.toLowerCase() === 'react')), 'highlight follows the query');
+    await sp.fill('.sk-q', '');
+    assert.equal(await sp.$$eval('.chip mark', m => m.length), 0, 'clearing the query removes highlights');
+    await sp.close();
   }
 
   // deep link

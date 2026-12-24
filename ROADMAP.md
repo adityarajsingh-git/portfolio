@@ -127,9 +127,9 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Browser check runs the page at a 200% zoom equivalent (640px viewport, 2x text) and asserts no clipped content or horizontal overflow.
 - [ ] Project dialog shows keyboard hints (arrows/Esc) as visible text on desktop.
 - [ ] Command palette remembers the last-used command and lists it first when the query is empty. (owner: decide whether to persist)
-- [ ] Contact topic choice survives reload (sessionStorage) and is reflected in the URL hash.
-- [ ] Skills search highlights the matched text in each chip.
-- [ ] Experience timeline: Show/Hide all button on desktop and mobile.
+- [x] Contact topic choice survives reload (sessionStorage) and is reflected in the URL hash (`#contact-roles|project|chat`; a hash link wins over the stored choice).
+- [x] Skills search highlights the matched text in each chip (`<mark>`).
+- [x] Experience: Show/Hide all details button on phones (desktop always shows every entry, so no button there).
 - [ ] Check suite split: `scripts/check.js` grouped into named sections with a failing-section summary.
 
 ## Shipped

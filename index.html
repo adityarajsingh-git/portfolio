@@ -209,6 +209,7 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .xrow li::before{content:"›";position:absolute;left:2px;color:var(--amber)}
 .x-tog{display:none;font:inherit;font-family:var(--mono);font-size:.74rem;color:var(--amber-t);background:none;border:1px solid var(--edge);border-radius:999px;padding:6px 14px;margin-top:4px;cursor:pointer}
 .x-tog:hover{border-color:var(--amber)}
+.x-all{margin:0 0 12px}
 /* desktop: experience reads as a timeline (one column, vertical rail, a dot per role); phones and tablets keep the card grid */
 @media screen and (min-width:1100px){.xgrid{display:block;position:relative;max-width:900px;margin:0 auto;padding-left:44px}
 .xgrid::before{content:"";position:absolute;left:11px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--amber),var(--edge))}
@@ -232,6 +233,7 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{font-size:clamp(.78rem,1.7vw,.88rem);color:var(--ink);background:var(--glassbg);border:1px solid var(--edge-soft);backdrop-filter:blur(10px);border-radius:999px;padding:7px 16px;transition:border-color .2s,transform .2s}
 .chip:hover{border-color:rgba(217,165,79,.5);transform:translateY(-2px)}
+.chip mark{background:rgba(217,165,79,.28);color:inherit;border-radius:3px;padding:0 1px}
 .chip.hi{color:var(--amber-t);border-color:rgba(217,165,79,.42)}
 .contact-card{text-align:center;padding:clamp(32px,6vw,72px)}
 .contact-card h2{font-size:clamp(1.7rem,4.4vw,3.2rem)}
@@ -820,17 +822,32 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
       ['Side project', 'Side project idea', 'Hi Adityaraj,\n\nI have a project I would like to talk about:\n\n'],
       ['Just a chat', 'Saying hi', 'Hi Adityaraj,\n\n']
     ];
-    const btns = T.map(([label, subj, body]) => {
+    const slugs = ['roles', 'project', 'chat'];
+    const store = (k, v) => { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} };
+    const saved = () => { try { return sessionStorage.getItem('topic'); } catch (e) { return null; } };
+    /* i = topic index or -1 for none; user = a click, so mirror it into storage and the URL (replaceState: no Back-button noise) */
+    const select = (i, user) => {
+      btns.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i)));
+      mail.href = i < 0 ? base : base + '?subject=' + encodeURIComponent(T[i][1]) + '&body=' + encodeURIComponent(T[i][2]);
+      if (user) {
+        store('topic', i < 0 ? null : slugs[i]);
+        history.replaceState(history.state, '', i < 0 ? '#contact' : '#contact-' + slugs[i]);
+      }
+    };
+    const btns = T.map(([label], i) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', () => {
-        const on = b.getAttribute('aria-pressed') !== 'true';
-        btns.forEach(x => x.setAttribute('aria-pressed', 'false'));
-        b.setAttribute('aria-pressed', String(on));
-        mail.href = on ? base + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body) : base;
-      });
+      b.addEventListener('click', () => select(b.getAttribute('aria-pressed') === 'true' ? -1 : i, true));
       box.appendChild(b); return b;
     });
     box.hidden = false;
+    /* a #contact-<slug> link wins over the remembered choice; an unknown slug is ignored */
+    const fromHash = () => {
+      const m = /^#contact-(\w+)$/.exec(location.hash), i = m ? slugs.indexOf(m[1]) : -1;
+      if (i < 0) return false;
+      select(i); document.getElementById('contact').scrollIntoView(); return true;
+    };
+    addEventListener('hashchange', fromHash);
+    if (!fromHash()) select(slugs.indexOf(saved()));
   }
 }
 
@@ -852,11 +869,21 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
     q.type = 'search'; q.className = 'sk-q'; q.placeholder = 'Search skills…'; q.setAttribute('aria-label', 'Search skills');
     note.className = 'sk-note'; note.setAttribute('role', 'status');
     tabs.after(q, note);
+    /* wrap the matched text in <mark>; the label is kept in data-t so repeated calls always start from plain text */
+    const mark = (c, t) => {
+      const s = c.dataset.t || (c.dataset.t = c.textContent), i = t ? s.toLowerCase().indexOf(t) : -1;
+      if (i < 0) { c.textContent = s; return; }
+      const m = document.createElement('mark'); m.textContent = s.slice(i, i + t.length);
+      c.replaceChildren(s.slice(0, i), m, s.slice(i + t.length));
+    };
     const apply = () => {
       const t = q.value.trim().toLowerCase(); let n = 0;
       groups.forEach((g, j) => {
         const inTab = cur === 0 || cur === j + 1; let any = 0;
-        g.querySelectorAll('.chip').forEach(c => { const on = inTab && c.textContent.toLowerCase().includes(t); c.hidden = !on; any += on; });
+        g.querySelectorAll('.chip').forEach(c => {
+          const on = inTab && c.textContent.toLowerCase().includes(t); c.hidden = !on; any += on;
+          if (on) mark(c, t);
+        });
         g.hidden = !any; n += any;
       });
       note.textContent = n ? (t ? n + (n === 1 ? ' skill matches' : ' skills match') : '') : 'No skills match "' + q.value.trim() + '".';
@@ -888,15 +915,24 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
 }
 
 /* experience: on narrow screens each entry collapses to title + org; the newest stays open */
+const xAll = [];
 document.querySelectorAll('.xrow').forEach((row, i) => {
   const ul = row.querySelector('ul'); if (!ul) return;
   ul.id = 'xl' + i;
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'x-tog'; b.setAttribute('aria-controls', ul.id);
   const set = open => { row.classList.toggle('x-closed', !open); b.setAttribute('aria-expanded', open); b.textContent = open ? 'Hide details' : 'Show details'; };
-  b.addEventListener('click', () => set(b.getAttribute('aria-expanded') !== 'true'));
-  set(i === 0); row.appendChild(b);
+  b.addEventListener('click', () => { set(b.getAttribute('aria-expanded') !== 'true'); syncAll(); });
+  set(i === 0); row.appendChild(b); xAll.push({ b, set });
 });
+/* one button expands or collapses every entry (phones only, same breakpoint as the per-entry toggles) */
+const xGrid = document.querySelector('.xgrid');
+const xBtn = document.createElement('button');
+xBtn.type = 'button'; xBtn.className = 'x-tog x-all';
+const syncAll = () => { const all = xAll.every(x => x.b.getAttribute('aria-expanded') === 'true'); xBtn.dataset.open = all; xBtn.textContent = all ? 'Hide all details' : 'Show all details'; };
+xBtn.addEventListener('click', () => { const open = xBtn.dataset.open !== 'true'; xAll.forEach(x => x.set(open)); syncAll(); });
+xBtn.setAttribute('aria-controls', xAll.map(x => x.b.getAttribute('aria-controls')).join(' '));
+if (xGrid && xAll.length) { xGrid.before(xBtn); syncAll(); }
 
 /* scroll-spy */
 const links = [...document.querySelectorAll('#navLinks a')];
