@@ -121,6 +121,17 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [ ] Offline support: service worker caching the single page and assets. (owner: decide on SW in a no-build repo)
 - [x] Hero typed line cycles through several roles and pauses with the global pause-animations toggle (already shipped). Open: pause-on-hover, roles in a data attribute.
 
+## Hero, code samples & zoom (refresh 2026-12-24, part 5)
+- [ ] Hero typed line: roles live in markup (`data-roles`), typing pauses while the pointer or keyboard focus is on the line, and screen readers get a stable label instead of the changing text.
+- [ ] Code samples in the project dialog are marked `translate="no"` and `dir="ltr"` so page translation and RTL contexts do not mangle them.
+- [ ] Browser check runs the page at a 200% zoom equivalent (640px viewport, 2x text) and asserts no clipped content or horizontal overflow.
+- [ ] Project dialog shows keyboard hints (arrows/Esc) as visible text on desktop.
+- [ ] Command palette remembers the last-used command and lists it first when the query is empty. (owner: decide whether to persist)
+- [ ] Contact topic choice survives reload (sessionStorage) and is reflected in the URL hash.
+- [ ] Skills search highlights the matched text in each chip.
+- [ ] Experience timeline: Show/Hide all button on desktop and mobile.
+- [ ] Check suite split: `scripts/check.js` grouped into named sections with a failing-section summary.
+
 ## Shipped
 - Dark/light theme with persisted choice
 - Résumé download
