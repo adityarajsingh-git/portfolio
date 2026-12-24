@@ -243,6 +243,7 @@ button.chip[aria-pressed="true"]{border-color:var(--amber);background:rgba(217,1
 .sk-used ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .sk-used li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .sk-snip{color:var(--dim);font-size:.8rem;min-width:0;flex:1 1 220px}
+.sk-snip mark{background:rgba(217,165,79,.28);color:inherit;border-radius:3px;padding:0 2px}
 .sk-used button{font:inherit;color:var(--amber-t);background:none;border:1px solid var(--edge-soft);border-radius:999px;padding:5px 12px;min-height:28px;cursor:pointer}
 .sk-used button:hover{border-color:rgba(217,165,79,.5)}
 .chip mark{background:rgba(217,165,79,.28);color:inherit;border-radius:3px;padding:0 1px}
@@ -958,11 +959,17 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
     const names = [...new Set(chips.map(c => c.dataset.t || c.textContent))];
     const alias = { 'Tailwind CSS': ['tailwind'], 'REST APIs': ['rest api', 'rest apis'] };
     const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const has = (text, n) => {
+    /* first whole-word match of the skill (or an alias) as {i, n} in text, or null; masked names keep the string length so i stays valid */
+    const find = (text, n) => {
       let t = text.toLowerCase();
-      names.filter(o => o !== n && o.toLowerCase().includes(n.toLowerCase())).forEach(o => { t = t.split(o.toLowerCase()).join(' '); });
-      return (alias[n] || [n.toLowerCase()]).some(a => new RegExp('(^|[^a-z0-9])' + esc(a) + '([^a-z0-9]|$)').test(t));
+      names.filter(o => o !== n && o.toLowerCase().includes(n.toLowerCase())).forEach(o => { t = t.split(o.toLowerCase()).join(' '.repeat(o.length)); });
+      for (const a of alias[n] || [n.toLowerCase()]) {
+        const m = new RegExp('(^|[^a-z0-9])(' + esc(a) + ')(?![a-z0-9])').exec(t);
+        if (m) return { i: m.index + m[1].length, n: a.length };
+      }
+      return null;
     };
+    const has = (text, n) => !!find(text, n);
     const box = document.createElement('div'), head = document.createElement('p'), ul = document.createElement('ul');
     box.className = 'sk-used'; box.hidden = true; box.append(head, ul);
     note.after(box);
@@ -971,8 +978,11 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
     /* one line of the visible text that mentions the skill, so the user sees why the entry is listed */
     const snip = (el, n) => {
       const x = [...el.querySelectorAll('li,p,.stack')].find(e => has(e.textContent, n));
-      const t = x ? x.textContent.replace(/\s+/g, ' ').trim() : '';
-      return t.length > 120 ? t.slice(0, 119).trimEnd() + '…' : t;
+      const t = x ? x.textContent.replace(/\s+/g, ' ').trim() : '', m = t && find(t, n);
+      if (!m) return null;
+      let a = m.i > 80 ? m.i - 40 : 0; /* a late match would be cut off, so the window starts before it */
+      let b = t.slice(a, a + 120); if (a + 120 < t.length) b = b.trimEnd().replace(/.$/, '…');
+      return { t: (a ? '…' : '') + b, i: m.i - a + (a ? 1 : 0), n: m.n };
     };
     const where = n => {
       const out = [];
@@ -986,6 +996,7 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
       } }); });
       return out;
     };
+    window.pfSkillWhere = where;
     chips.forEach(c => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = c.className; b.hidden = c.hidden; b.dataset.t = c.dataset.t || '';
@@ -996,7 +1007,7 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
         clear(); cur = b; b.setAttribute('aria-pressed', 'true');
         const n = b.dataset.t || b.textContent, hits = where(n);
         head.textContent = hits.length ? n + ' shows up in ' + hits.length + (hits.length === 1 ? ' place:' : ' places:') : 'No project or role on this page mentions ' + n + ' yet.';
-        ul.replaceChildren(...hits.map(h => { const li = document.createElement('li'), a = document.createElement('button'); a.type = 'button'; a.textContent = h.l + ' · ' + h.k; a.addEventListener('click', h.run); li.appendChild(a); if (h.s) { const m = document.createElement('span'); m.className = 'sk-snip'; m.textContent = h.s; li.appendChild(m); } return li; }));
+        ul.replaceChildren(...hits.map(h => { const li = document.createElement('li'), a = document.createElement('button'); a.type = 'button'; a.textContent = h.l + ' · ' + h.k; a.addEventListener('click', h.run); li.appendChild(a); if (h.s) { const m = document.createElement('span'); m.className = 'sk-snip'; const k = document.createElement('mark'); k.textContent = h.s.t.substr(h.s.i, h.s.n); m.append(h.s.t.slice(0, h.s.i), k, h.s.t.slice(h.s.i + h.s.n)); li.appendChild(m); } return li; }));
         box.hidden = false; note.textContent = head.textContent;
       });
     });
@@ -1311,6 +1322,8 @@ document.addEventListener('click', ev => {
         const t = r.querySelector('.x-tog'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click();
         const h = r.querySelector('h3'); h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true });
       } }));
+      /* "Used in": every project or role that mentions the skill (same matcher as the evidence panel); typed-only */
+      seen.forEach(n => (window.pfSkillWhere ? window.pfSkillWhere(n) : []).forEach(h => cmds.push({ l: 'Used in: ' + n + ' — ' + h.l, k: h.k, q: 1, run: h.run })));
       cmds.push({ l: 'Copy email address', k: 'contact', run: () => copyBtn && copyBtn.click() });
       cmds.push({ l: 'Download résumé', k: 'contact', run: () => document.querySelector('a[download]').click() });
       cmds.push({ l: 'Switch light / dark theme', k: 'T', run: () => themeBtn.click() });

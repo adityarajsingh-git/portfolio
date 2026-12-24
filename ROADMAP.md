@@ -160,6 +160,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 ## Next up (refresh 2026-12-24)
 - [x] Skills deep link also selects the chip (exact name, case-insensitive; also on hashchange; partial terms only filter): `#skills?q=redux` with an exact skill name opens the evidence panel, so a shared link shows the places directly.
 - [x] Evidence entries show a one-line snippet of the matching text, so the user sees why a project or role is listed.
-- [ ] Palette lists "Used in: X" results for a typed skill, jumping straight to each project or role.
+- [x] Palette lists "Used in: X — place" results for a typed skill, jumping straight to each project or role (listed after the Role results; typed-only); covered by `scripts/check.js`.
 - [x] Skills evidence panel keyboard walkthrough in `scripts/check.js` (Tab into the panel, Enter on an entry, focus lands on the target heading).
-- [ ] Evidence snippet highlights the matched skill with `<mark>`, and the target heading briefly flashes after a jump.
+- [x] Evidence snippet highlights the matched skill with `<mark>` (a late match shifts the snippet window so it is not cut off); covered by `scripts/check.js`.
+- [ ] Target heading briefly flashes after a jump from the evidence panel or palette (respects reduced motion).
