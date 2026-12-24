@@ -243,6 +243,10 @@ button.chip[aria-pressed="true"]{border-color:var(--amber);background:rgba(217,1
 .sk-used ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .sk-used li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .sk-snip{color:var(--dim);font-size:.8rem;min-width:0;flex:1 1 220px}
+.landed{border-radius:6px;animation:landFlash 1.6s ease-out}
+@keyframes landFlash{from{background:rgba(217,165,79,.38)}to{background:rgba(217,165,79,0)}}
+html.still .landed{animation:none;background:rgba(217,165,79,.24)}
+@media (prefers-reduced-motion:reduce){.landed{animation:none;background:rgba(217,165,79,.24)}}
 .sk-snip mark{background:rgba(217,165,79,.28);color:inherit;border-radius:3px;padding:0 2px}
 .sk-used button{font:inherit;color:var(--amber-t);background:none;border:1px solid var(--edge-soft);border-radius:999px;padding:5px 12px;min-height:28px;cursor:pointer}
 .sk-used button:hover{border-color:rgba(217,165,79,.5)}
@@ -688,6 +692,8 @@ html.still .m-live{opacity:1;transform:none;transition:none}
 /* The page script is split into several <script> blocks on purpose: a classic script that throws only stops itself, so one broken enhancement cannot take the rest down. Top-level consts are shared between blocks. */
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const still = () => document.documentElement.classList.contains('still');
+/* land on a heading after an in-page jump: centre it, move focus there and flash it briefly (a static tint, no animation, when motion is off) */
+const pfLand = h => { h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true }); h.classList.remove('landed'); void h.offsetWidth; h.classList.add('landed'); clearTimeout(h._land); h._land = setTimeout(() => h.classList.remove('landed'), 1600); };
 const finePointer = matchMedia('(pointer:fine)').matches;
 
 </script>
@@ -988,11 +994,11 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
       const out = [];
       document.querySelectorAll('#work .card').forEach(c => { if (has(c.textContent, n)) out.push({ l: c.querySelector('h3').textContent, k: 'project', s: snip(c, n), run: () => {
         if (c.classList.contains('launch')) { c.click(); return; }
-        const h = c.querySelector('h3'); h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true });
+        pfLand(c.querySelector('h3'));
       } }); });
       document.querySelectorAll('.xrow').forEach(r => { if (has(r.textContent, n)) out.push({ l: r.querySelector('.org').textContent, k: 'role', s: snip(r, n), run: () => {
         const t = r.querySelector('.x-tog'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click();
-        const h = r.querySelector('h3'); h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true });
+        pfLand(r.querySelector('h3'));
       } }); });
       return out;
     };
@@ -1265,7 +1271,7 @@ document.querySelectorAll('section[id] h2').forEach(h => h.tabIndex = -1);
 document.addEventListener('click', ev => {
   const a = ev.target.closest('a[href^="#"]'); if (!a || a.getAttribute('href').length < 2) return;
   const sec = document.getElementById(decodeURIComponent(a.hash.slice(1))), h = sec && sec.matches('section[id]') && sec.querySelector('h2');
-  if (h) setTimeout(() => h.focus({ preventScroll: true })); /* after the browser's own fragment navigation, which would otherwise clear focus */
+  if (h) setTimeout(() => { h.focus({ preventScroll: true }); h.classList.add('landed'); setTimeout(() => h.classList.remove('landed'), 1600); }); /* after the browser's own fragment navigation, which would otherwise clear focus */
 });
 </script>
 <script>
@@ -1320,7 +1326,7 @@ document.addEventListener('click', ev => {
       });
       document.querySelectorAll('.xrow').forEach(r => cmds.push({ l: 'Role: ' + r.querySelector('h3').textContent + ' · ' + r.querySelector('.org').textContent, k: 'experience', q: 1, run: () => {
         const t = r.querySelector('.x-tog'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click();
-        const h = r.querySelector('h3'); h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true });
+        pfLand(r.querySelector('h3'));
       } }));
       /* "Used in": every project or role that mentions the skill (same matcher as the evidence panel); typed-only */
       seen.forEach(n => (window.pfSkillWhere ? window.pfSkillWhere(n) : []).forEach(h => cmds.push({ l: 'Used in: ' + n + ' — ' + h.l, k: h.k, q: 1, run: h.run })));

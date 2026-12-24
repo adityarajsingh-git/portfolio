@@ -163,4 +163,10 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Palette lists "Used in: X — place" results for a typed skill, jumping straight to each project or role (listed after the Role results; typed-only); covered by `scripts/check.js`.
 - [x] Skills evidence panel keyboard walkthrough in `scripts/check.js` (Tab into the panel, Enter on an entry, focus lands on the target heading).
 - [x] Evidence snippet highlights the matched skill with `<mark>` (a late match shifts the snippet window so it is not cut off); covered by `scripts/check.js`.
-- [ ] Target heading briefly flashes after a jump from the evidence panel or palette (respects reduced motion).
+- [x] Target heading briefly flashes after a jump from the evidence panel, the palette (Role / Used in) and nav/anchor links (`pfLand` helper, `.landed` class; static tint instead of animation under reduced motion or pause-animations); covered by `scripts/check.js`.
+
+## Next ideas (refresh 2026-12-24, part 7)
+- [ ] Work section can be filtered by tech tag (chips above the grid, URL hash `#work?tech=React`), with an empty state and a result count announcement.
+- [ ] Experience section can be filtered by skill, reusing the skills evidence matcher.
+- [ ] Palette "Tech:" results for non-clickable cards scroll to the card with the landing flash instead of being omitted.
+- [ ] Browser check split so a single section can run by name (needs state-independent sections).
