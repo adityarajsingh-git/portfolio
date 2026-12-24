@@ -113,7 +113,8 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Command palette appears in the shortcuts list and is announced to screen readers (result count via `role=status`).
 - [ ] Browser check also runs the page at 200% zoom equivalent (640px viewport, 2x text) and asserts no clipped content. (already listed above)
 - [x] Skills chips can be searched by typing in the skills section (search box combines with the group tabs; live count via `role=status`, empty state "No skills match", Escape clears; hidden without JS and in print; covered by `scripts/check.js`).
-- [ ] Experience section has a compact timeline view for desktop (year rail) without changing the mobile collapse.
+- [x] Experience section is a vertical timeline on desktop (>=1100px: one column, rail with a dot per role); tablet/mobile keep the card grid and the mobile collapse. Covered by `scripts/check.js`; desktop `contain-intrinsic-size` re-measured (1263px).
+- [ ] Light theme timeline rail/dots checked on a real browser. (owner: needs eyes)
 - [ ] Project cards that are not clickable say why in text. (owner: wording)
 - [ ] Page language/RTL and `lang` attributes audited for the quoted code samples in the dialog.
 - [x] Clicking a section heading anchor also copies the full section link, with a ✓ / ! glyph and a status announcement (reuses `copyText`; covered by `scripts/check.js`).

@@ -188,6 +188,14 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   const lis = () => p.$$eval('.xrow ul', u => u.map(x => x.offsetParent !== null));
   assert(!(await p.isVisible('.x-tog')), 'no toggle on desktop');
   assert.deepEqual(await lis(), [true, true, true], 'all bullets visible on desktop');
+  // timeline: one column with a dot per role at >=1100px, card grid below
+  const xcols = () => p.$$eval('.xrow', r => new Set(r.map(x => Math.round(x.getBoundingClientRect().left))).size);
+  await p.setViewportSize({ width: 1280, height: 800 });
+  assert.equal(await xcols(), 1, 'experience is a single-column timeline at 1280');
+  assert.equal(await p.$$eval('.xrow', r => r.filter(x => getComputedStyle(x, '::before').content !== 'none').length), 3, 'one timeline dot per role');
+  assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no overflow with timeline at 1280');
+  await p.setViewportSize({ width: 1099, height: 800 });
+  assert.equal(await p.$$eval('.xrow', r => r.filter(x => getComputedStyle(x, '::before').content !== 'none').length), 0, 'no timeline dots below 1100');
   await p.setViewportSize({ width: 360, height: 800 });
   assert.deepEqual(await lis(), [true, false, false], 'only newest entry open on mobile');
   const tog = p.locator('.xrow').nth(1).locator('.x-tog');
