@@ -136,9 +136,9 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Browser check proves the page's own links are sound: every in-page `href="#..."` has a target, every `target=_blank` link has `rel=noopener` and the new-tab announcement, ids are unique, and the résumé button's "(PDF, N KB)" label matches the size of `resume.pdf`.
 - [x] Browser check runs every command-palette command and asserts it does what its label says (section jump, project dialog, theme, shortcuts, copy, résumé link) with no page errors.
 - [x] README explains the project, the html-validate gate, how to run `scripts/check.js` (NODE_PATH + system Chrome) and what each check section covers.
-- [ ] Keyboard-only walkthrough check: Tab from the top reaches every interactive control in a sensible order, never gets trapped, and every focus stop shows a visible ring (page, dialogs open and closed).
-- [ ] If one enhancement script block throws, the rest of the page still works (each init block isolated; check injects a failure and asserts nav, theme and contact still function).
-- [ ] Performance budget check: `index.html` size, number of requests and no render-blocking third-party script are asserted, so growth is noticed.
+- [x] Keyboard-only walkthrough check: Tab from the top reaches every interactive control in a sensible order, never gets trapped, and every focus stop shows a visible ring (page, dialogs open and closed).
+- [x] If one enhancement script block throws, the rest of the page still works (each init block isolated; check injects a failure and asserts nav, theme and contact still function).
+- [x] Performance budget check: `index.html` size, number of requests and no render-blocking third-party script are asserted, so growth is noticed.
 - [x] Footer "last updated" and the résumé size label are verified in the check so they cannot silently go stale (see first item; the résumé label is checked, the footer date comes from `document.lastModified` and cannot go stale).
 
 ## Shipped

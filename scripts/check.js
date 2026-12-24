@@ -713,6 +713,69 @@ const step = name => { section = name; sections.push(name); };
   assert(await p.isVisible('#shipModal'), 'deep link opens dialog');
   await p.close();
 
+  // keyboard only: Tab from the top visits every control once, in document order, each with a visible focus ring
+  step("keyboard walkthrough: every stop reachable, ordered, ringed");
+  p = await open();
+  const stops = [];
+  for (let i = 0; i < 150; i++) {
+    await p.keyboard.press('Tab');
+    const s = await p.evaluate(() => {
+      const e = document.activeElement;
+      if (!e || e === document.body) return null;
+      const cs = getComputedStyle(e);
+      const ring = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== 'none';
+      const before = window.__prev ? !!(window.__prev.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) : true;
+      window.__prev = e;
+      return { id: e.id || e.getAttribute('href') || e.className || e.tagName, ring, before, shown: e.getClientRects().length > 0 };
+    });
+    if (!s) break;
+    stops.push(s);
+  }
+  assert(stops.length > 15 && stops.length < 150, 'Tab walks through the page and leaves it again (' + stops.length + ' stops)');
+  assert.equal(stops[0].id, '#main', 'skip link is the first stop');
+  assert(stops.every(s => s.shown), 'no focus stop is invisible: ' + JSON.stringify(stops.find(s => !s.shown)));
+  assert(stops.every(s => s.ring), 'every stop shows a focus ring: ' + JSON.stringify(stops.find(s => !s.ring)));
+  assert(stops.every(s => s.before), 'tab order follows document order: ' + JSON.stringify(stops.find(s => !s.before)));
+  await p.close();
+
+  // a broken enhancement block must not take the rest of the page down
+  step("a script block that throws leaves the other blocks working");
+  const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
+  const broken = html.replace(/data-roles='[^']*'/, "data-roles='not json'");
+  assert(broken !== html, 'failure injected');
+  const bp = await b.newPage({ viewport: { width: 1000, height: 800 } });
+  const brokenErrors = [];
+  bp.on('pageerror', e => brokenErrors.push(e.message));
+  await bp.setContent(broken);
+  assert(brokenErrors.length > 0, 'the injected failure did throw');
+  const theme0 = await bp.evaluate(() => document.documentElement.dataset.theme);
+  await bp.click('#themeBtn');
+  assert.notEqual(await bp.evaluate(() => document.documentElement.dataset.theme), theme0, 'theme toggle still works');
+  await bp.click('.sk-tabs [role=tab]:nth-child(2)');
+  assert(await bp.$$eval('#skPanel .chip', c => c.some(x => x.hidden)), 'skills tabs still filter');
+  await bp.click('[data-project="sn2"]');
+  assert(await bp.isVisible('#shipModal'), 'project dialog still opens');
+  await bp.keyboard.press('Escape'); await bp.waitForTimeout(300);
+  await bp.keyboard.press('Control+k');
+  assert(await bp.isVisible('#palIn'), 'command palette still opens');
+  await bp.close();
+
+  // performance budget: growth gets noticed
+  step("performance budget: size, requests, no third-party script");
+  assert(Buffer.byteLength(html) < 110 * 1024, 'index.html stays under 110 KB (is ' + Buffer.byteLength(html) + ' B)');
+  assert(!/<script[^>]*\ssrc=/i.test(html), 'no external <script src>');
+  const sheets = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*>/gi)].map(m => m[0]);
+  assert(sheets.every(t => t.includes('https://fonts.googleapis.com/')), 'only the font stylesheet is external');
+  assert(sheets.every(t => t.includes('display=swap')), 'web fonts use display=swap');
+  const reqs = [];
+  const pp = await b.newPage({ viewport: { width: 1000, height: 800 } });
+  pp.on('request', r => reqs.push(r.url()));
+  await pp.goto(url); await pp.waitForTimeout(500);
+  const own = reqs.filter(u => u.startsWith('file:'));
+  assert(own.length <= 4, 'at most 4 own requests (' + own.length + '): ' + own.join(' '));
+  assert(reqs.every(u => u.startsWith('file:') || u.startsWith('data:') || /^https:\/\/fonts\.g(oogleapis|static)\.com\//.test(u)), 'no request outside the font host');
+  await pp.close();
+
   step('page errors across all sections');
   assert.deepEqual(errors, [], 'no page errors');
   await b.close();

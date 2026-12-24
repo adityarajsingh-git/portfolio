@@ -674,10 +674,13 @@ html.still .m-live{opacity:1;transform:none;transition:none}
 </div>
 
 <script>
+/* The page script is split into several <script> blocks on purpose: a classic script that throws only stops itself, so one broken enhancement cannot take the rest down. Top-level consts are shared between blocks. */
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const still = () => document.documentElement.classList.contains('still');
 const finePointer = matchMedia('(pointer:fine)').matches;
 
+</script>
+<script>
 /* hero mouse parallax — elements pop toward you */
 const heroEl = document.querySelector('header');
 const layers = [['h1',20],['.avatar',12],['.typeline',14],['.lede',8],['.cube',34]];
@@ -700,6 +703,8 @@ if (finePointer && !reduced) {
   document.addEventListener('mouseleave', () => cr.classList.remove('on'));
   (function lerp(){ x += (tx-x)*.16; y += (ty-y)*.16; cr.style.left = x+'px'; cr.style.top = y+'px'; requestAnimationFrame(lerp); })();
 }
+</script>
+<script>
 /* split-letter stagger on headings */
 if (!reduced) {
   document.querySelectorAll('h2').forEach(hd => {
@@ -728,6 +733,8 @@ document.querySelectorAll('section[id] h2').forEach(hd => {
   }));
 }
 
+</script>
+<script>
 /* theme toggle */
 const themeBtn = document.getElementById('themeBtn');
 const syncThemeBtn = () => {
@@ -761,6 +768,8 @@ motionBtn.addEventListener('click', () => {
   try { localStorage.setItem('pf-still', on ? '1' : '0'); } catch (e) { /* storage blocked: choice won't persist */ }
 });
 
+</script>
+<script>
 /* typing — starts full, never blank on load */
 const typeline = document.getElementById('typeline');
 const roles = JSON.parse(typeline.dataset.roles);
@@ -781,6 +790,8 @@ if (!reduced) {
   })();
 }
 
+</script>
+<script>
 /* progress bar */
 const bar = document.getElementById('progress');
 addEventListener('scroll', () => {
@@ -794,6 +805,8 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 }), {threshold:.07});
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
+</script>
+<script>
 /* copy contact email */
 /* clipboard write with a legacy fallback; rejects on failure. `node` is the element whose text is selected for the legacy path */
 async function copyText(text, node) {
@@ -814,6 +827,8 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
   catch (e) { set('Copy failed', 'Copy failed, select the address manually'); }
 });
 
+</script>
+<script>
 /* contact topics: each pre-fills the mailto subject/body; none selected = plain mailto (also the no-JS state) */
 {
   const box = document.getElementById('topics'), mail = document.querySelector('.mail');
@@ -853,6 +868,8 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
   }
 }
 
+</script>
+<script>
 /* skills filter: tab list built from the groups (hidden in HTML, so no-JS shows everything) */
 {
   const tabs = document.querySelector('.sk-tabs'), panel = document.getElementById('skPanel');
@@ -921,6 +938,8 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
   }
 }
 
+</script>
+<script>
 /* experience: on narrow screens each entry collapses to title + org; the newest stays open */
 const xAll = [];
 document.querySelectorAll('.xrow').forEach((row, i) => {
@@ -941,6 +960,8 @@ xBtn.addEventListener('click', () => { const open = xBtn.dataset.open !== 'true'
 xBtn.setAttribute('aria-controls', xAll.map(x => x.b.getAttribute('aria-controls')).join(' '));
 if (xGrid && xAll.length) { xGrid.before(xBtn); syncAll(); }
 
+</script>
+<script>
 /* scroll-spy */
 const links = [...document.querySelectorAll('#navLinks a')];
 const spy = new IntersectionObserver(es => es.forEach(e => {
@@ -995,6 +1016,8 @@ if (finePointer && !reduced) {
   });
 }
 
+</script>
+<script>
 /* ── SHIP-IT modal: click a project → code types → builds → deploys ── */
 /* one record per project: code tokens, terminal lines [class, text] and the final status the screen reader hears */
 const DEPLOY = [['','$ npm run build'],['ok','✓ compiled — 0 errors'],['','$ deploy --prod'],['amberln','▲ uploading…'],['ok','✅ live in production']];
@@ -1132,6 +1155,8 @@ addEventListener('keydown', ev => {
   else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
 });
 
+</script>
+<script>
 /* back to top: shown once the hero is scrolled past */
 {
   const b = document.getElementById('toTop'), hero = document.querySelector('header');
@@ -1156,6 +1181,8 @@ document.addEventListener('click', ev => {
   const sec = document.getElementById(decodeURIComponent(a.hash.slice(1))), h = sec && sec.matches('section[id]') && sec.querySelector('h2');
   if (h) setTimeout(() => h.focus({ preventScroll: true })); /* after the browser's own fragment navigation, which would otherwise clear focus */
 });
+</script>
+<script>
 /* keyboard shortcuts dialog (native <dialog>: focus trap, Esc and focus return come from the browser) */
 {
   const dlg = document.getElementById('keys'), btn = document.getElementById('keysBtn');
@@ -1171,6 +1198,8 @@ document.addEventListener('click', ev => {
     });
   } else btn.hidden = true;
 }
+</script>
+<script>
 /* command palette: commands are collected from the DOM when it opens, so labels can't drift from the page */
 {
   const dlg = document.getElementById('pal'), inp = document.getElementById('palIn'), list = document.getElementById('palList'),

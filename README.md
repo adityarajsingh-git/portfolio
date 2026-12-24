@@ -20,7 +20,7 @@ and share page state, so they cannot be run one at a time.
 
 Coverage: project dialog (open, skip, step, swipe, Back, deep links), theme and pause-animations toggles,
 skills tabs and search, experience collapse and timeline, contact topics, command palette (every command is run),
-link/id integrity and the résumé size label, print page count, WCAG contrast / focus / target size in both themes,
+keyboard-only Tab walkthrough, fault isolation between script blocks, performance budget (size, requests), link/id integrity and the résumé size label, print page count, WCAG contrast / focus / target size in both themes,
 forced colors, text spacing, 200% zoom, no-JS fallbacks and page errors.
 
 ## Updating content
