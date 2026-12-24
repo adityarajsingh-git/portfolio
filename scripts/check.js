@@ -5,6 +5,10 @@ const path = require('path');
 const assert = require('assert');
 const fs = require('fs');
 const url = 'file://' + path.resolve(__dirname, '../index.html');
+// Sections are the top-level comments below; a failure reports the one it happened in.
+let section = 'startup';
+const sections = [];
+const step = name => { section = name; sections.push(name); };
 
 (async () => {
   const b = await chromium.launch({ channel: 'chrome' });
@@ -18,6 +22,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
 
   let p = await open();
   // dialog: open, skip, close
+  step("dialog: open, skip, close");
   await p.click('[data-project="sn2"]');
   assert(await p.isVisible('#shipModal'), 'dialog opens');
   assert(p.url().endsWith('#project-sn2'), 'hash set while open');
@@ -27,6 +32,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.equal(await p.$$eval('#mTerm span', e => e.length), 5, 'five terminal lines after skip');
   assert((await p.innerText('#mTerm')).includes('✅ live in production'), 'terminal final line');
   // replay restarts the animation; copy link puts a deep link on the clipboard
+  step("replay restarts the animation; copy link puts a deep link on the clipb");
   assert(await p.isVisible('.m-hint'), 'dialog shows keyboard hint on desktop');
   await p.click('#mReplay');
   assert(!(await p.$eval('#mLive', e => e.classList.contains('show'))), 'replay clears the final state');
@@ -41,6 +47,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await p.click('#mCopy');
   assert.equal(await p.textContent('#mCopy'), 'Copy failed');
   // swipe: left swipe on the pane goes to the next project
+  step("swipe: left swipe on the pane goes to the next project");
   const swipeEv = (type, x) => p.evaluate(([type, x]) => {
     const t = new Touch({ identifier: 1, target: document.getElementById('mPane'), clientX: x, clientY: 300 });
     document.getElementById('mPane').dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : [t], changedTouches: [t], bubbles: true }));
@@ -56,6 +63,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert(!p.url().includes('#project-'), 'hash cleared on close');
 
   // Back closes the dialog (one history entry per open), focus returns to the card, forward reopens
+  step("Back closes the dialog (one history entry per open), focus returns to ");
   await p.focus('[data-project="sn2"]'); await p.keyboard.press('Enter');
   assert(await p.isVisible('#shipModal'), 'reopen via keyboard');
   await p.click('#mNext'); await p.click('#mPrev');
@@ -66,9 +74,11 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await p.goForward();
   assert(await p.isVisible('#shipModal'), 'Forward reopens');
   // closing with the button pops the entry it pushed, so Back leaves nothing stale
+  step("closing with the button pops the entry it pushed, so Back leaves nothi");
   await p.click('#mClose');
   assert(await p.isHidden('#shipModal'));
   // swipe down from the top of the pane closes; not when scrolled
+  step("swipe down from the top of the pane closes; not when scrolled");
   await p.click('[data-project="sn2"]');
   const touchY = (type, y) => p.evaluate(([type, y]) => {
     const t = new Touch({ identifier: 1, target: document.getElementById('mPane'), clientX: 300, clientY: y });
@@ -79,6 +89,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await touchY('touchstart', 100); await touchY('touchend', 260);
   assert(await p.isHidden('#shipModal'), 'swipe down closes');
   // deep link load: Back leaves the page state alone (no pushed entry)
+  step("deep link load: Back leaves the page state alone (no pushed entry)");
   const q = await open('#project-dm');
   assert(await q.isVisible('#shipModal'), 'deep link opens');
   await q.click('#mClose');
@@ -86,6 +97,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await q.close(); await p.waitForTimeout(200);
 
   // section anchors: one per id'd section, pointing at it
+  step("section anchors: one per id'd section, pointing at it");
   const hrefs = await p.$$eval('h2 .h-anchor', as => as.map(a => a.getAttribute('href')));
   assert(hrefs.includes('#work') && hrefs.includes('#skills'), 'heading anchors exist: ' + hrefs);
   await p.keyboard.press('Shift'); /* focus-visible needs a keyboard-modality last input */
@@ -94,6 +106,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.equal(await p.$eval('#work h2 .h-anchor', a => getComputedStyle(a).opacity), '1', 'anchor visible on focus');
 
   // clicking a heading anchor copies the full section link and shows feedback
+  step("clicking a heading anchor copies the full section link and shows feedb");
   await p.evaluate(() => { window.__clip = null; navigator.clipboard.writeText = t => { window.__clip = t; return Promise.resolve(); }; });
   await p.click('#work h2 .h-anchor');
   assert((await p.evaluate(() => window.__clip)).endsWith('#work'), 'anchor click copies section link');
@@ -104,11 +117,13 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.equal(await p.textContent('#skills h2 .h-anchor'), '!', 'anchor shows failure glyph');
 
   // theme toggle
+  step("theme toggle");
   const before = await p.getAttribute('html', 'data-theme');
   await p.click('#themeBtn');
   assert.notEqual(await p.getAttribute('html', 'data-theme'), before, 'theme toggles');
 
   // pause animations: toggles html.still, stops the marquee, persists across reload
+  step("pause animations: toggles html.still, stops the marquee, persists acro");
   assert.equal(await p.getAttribute('#motionBtn', 'aria-pressed'), 'false', 'motion button starts unpressed');
   assert.notEqual(await p.$eval('.mq-track', e => getComputedStyle(e).animationName), 'none', 'marquee runs');
   await p.click('#motionBtn');
@@ -122,12 +137,14 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.notEqual(await p.$eval('.mq-track', e => getComputedStyle(e).animationName), 'none', 'marquee resumes');
   await p.close();
   // OS reduced motion: toggle hidden
+  step("OS reduced motion: toggle hidden");
   const rp = await b.newPage({ reducedMotion: 'reduce' });
   await rp.goto(url);
   assert(!(await rp.isVisible('#motionBtn')), 'toggle hidden under prefers-reduced-motion');
   await rp.close();
 
   // skills filter: tabs, arrow keys, panel visibility
+  step("skills filter: tabs, arrow keys, panel visibility");
   p = await open();
   const vis = () => p.$$eval('.sk-g', g => g.map(x => !x.hidden));
   assert.equal(await p.$$eval('.sk-tabs [role=tab]', t => t.length), 4, 'four skill tabs');
@@ -146,6 +163,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await p.keyboard.press('Home');
   assert.equal(await p.evaluate(() => document.activeElement.id), 'skTab0', 'Home');
   // filter choice is mirrored in the hash and restored from it
+  step("filter choice is mirrored in the hash and restored from it");
   await p.click('#skTab2');
   assert(p.url().endsWith('#skills-backend'), 'tab click sets hash: ' + p.url());
   await p.keyboard.press('ArrowRight');
@@ -153,6 +171,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await p.click('#skTab0');
   assert(p.url().endsWith('#skills'), 'All resets hash');
   // skills search: narrows chips, live count, empty state, Escape clears
+  step("skills search: narrows chips, live count, empty state, Escape clears");
   await p.fill('.sk-q', 'react');
   assert.deepEqual(await vis(), [true, false, false], 'search hides empty groups');
   assert.equal(await p.textContent('.sk-note'), '2 skills match', 'search count');
@@ -178,6 +197,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   }
   await p.close();
   // no JS: tabs hidden, every group visible
+  step("no JS: tabs hidden, every group visible");
   const nj = await b.newContext({ javaScriptEnabled: false }); const np = await nj.newPage();
   await np.goto(url);
   assert(!(await np.isVisible('.sk-tabs')), 'tabs hidden without JS');
@@ -185,12 +205,14 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await nj.close();
 
   // experience: collapses on narrow screens (newest open), toggle announces state, print shows all bullets
+  step("experience: collapses on narrow screens (newest open), toggle announce");
   p = await open();
   const lis = () => p.$$eval('.xrow ul', u => u.map(x => x.offsetParent !== null));
   assert(!(await p.isVisible('.x-tog')), 'no toggle on desktop');
   assert(!(await p.isVisible('.x-all')), 'no show-all on desktop');
   assert.deepEqual(await lis(), [true, true, true], 'all bullets visible on desktop');
   // timeline: one column with a dot per role at >=1100px, card grid below
+  step("timeline: one column with a dot per role at >=1100px, card grid below");
   const xcols = () => p.$$eval('.xrow', r => new Set(r.map(x => Math.round(x.getBoundingClientRect().left))).size);
   await p.setViewportSize({ width: 1280, height: 800 });
   assert.equal(await xcols(), 1, 'experience is a single-column timeline at 1280');
@@ -208,6 +230,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await tog.click();
   assert.deepEqual(await lis(), [true, false, false], 'toggle collapses entry');
   // show/hide all: label follows the per-entry state, hidden on desktop
+  step("show/hide all: label follows the per-entry state, hidden on desktop");
   const xall = p.locator('.x-all');
   assert.equal((await xall.textContent()), 'Show all details');
   await xall.click();
@@ -232,6 +255,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await nj2.close();
 
   // contact topics: chips pre-fill the mailto, a second click clears it
+  step("contact topics: chips pre-fill the mailto, a second click clears it");
   const tpc = await open();
   const href = () => tpc.getAttribute('a.mail', 'href');
   const plain = await href();
@@ -246,6 +270,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   assert.equal(await href(), plain, 'toggling off restores the plain mailto');
   assert(tpc.url().endsWith('#contact'), 'toggling off clears the topic hash');
   // choice survives reload (hash) and a fresh visit without hash (sessionStorage); a hash link wins; bad slug is ignored
+  step("choice survives reload (hash) and a fresh visit without hash (sessionS");
   await tpc.click('#topics button:nth-child(3)');
   assert(tpc.url().endsWith('#contact-chat'), 'topic click sets hash');
   await tpc.reload();
@@ -260,6 +285,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await tpc.close();
 
   // no JS: contact section still offers the mailto link, copy button stays hidden
+  step("no JS: contact section still offers the mailto link, copy button stays");
   const nj3 = await b.newContext({ javaScriptEnabled: false }); const np3 = await nj3.newPage();
   await np3.goto(url);
   assert(await np3.isVisible('a.mail[href^="mailto:"]'), 'no JS: mailto link visible');
@@ -268,6 +294,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await nj3.close();
 
   // light theme: no horizontal overflow at common widths; screenshots land in /tmp for eyeballing
+  step("light theme: no horizontal overflow at common widths; screenshots land");
   for (const w of [360, 768, 1280]) {
     const lc = await b.newContext({ viewport: { width: w, height: 800 }, colorScheme: 'light' }); const lp = await lc.newPage();
     await lp.goto(url);
@@ -278,6 +305,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   }
 
   // print: page count (A4) stays within three pages
+  step("print: page count (A4) stays within three pages");
   p = await open();
   await p.emulateMedia({ media: 'print' });
   const pdf = await p.pdf({ format: 'A4' });
@@ -288,7 +316,9 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
 
 
   // accessibility audit per theme: WCAG AA text contrast, visible focus ring, 24px targets (360px)
+  step("accessibility audit per theme: WCAG AA text contrast, visible focus ri");
   // Skips text on gradient backgrounds (measured separately below), the blinking "_" and hidden "#" anchors.
+  step("Skips text on gradient backgrounds (measured separately below), the bl");
   const contrast = () => {
     const parse = c => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
     const over = (f, k) => ({ r: f.r * f.a + k.r * (1 - f.a), g: f.g * f.a + k.g * (1 - f.a), b: f.b * f.a + k.b * (1 - f.a), a: 1 });
@@ -322,7 +352,9 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     return out;
   };
   // text on gradient/glass backgrounds: collect text rects, hide all text, screenshot, sample the pixels
+  step("text on gradient/glass backgrounds: collect text rects, hide all text,");
   // under each rect and take the worst contrast. Gradient-clipped text is measured against each gradient stop.
+  step("under each rect and take the worst contrast. Gradient-clipped text is ");
   const gradientText = () => {
     const parse = c => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
     const items = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -406,6 +438,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   }
 
   // share metadata and structured data
+  step("share metadata and structured data");
   p = await open();
   for (const s of ['meta[property="og:title"]', 'meta[property="og:description"]', 'meta[name="twitter:card"]'])
     assert(await p.$eval(s, e => e.content.length > 0), s + ' present');
@@ -414,6 +447,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await p.close();
 
   // forced colors: bordered controls, selected tab and focus ring stay distinguishable
+  step("forced colors: bordered controls, selected tab and focus ring stay dis");
   const fc = await b.newContext({ forcedColors: 'active', viewport: { width: 1000, height: 800 } }); const fp = await fc.newPage();
   await fp.goto(url);
   const bad = await fp.evaluate(() => [...document.querySelectorAll('.card,.btn,.sk-tabs button,.chip')]
@@ -424,6 +458,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await fc.close();
 
   // text spacing (WCAG 1.4.12) at 320px: nothing clipped horizontally, no overflow
+  step("text spacing (WCAG 1.4.12) at 320px: nothing clipped horizontally, no ");
   const ts = await b.newContext({ viewport: { width: 320, height: 800 } }); const tp = await ts.newPage();
   await tp.goto(url);
   await tp.addStyleTag({ content: '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}.reveal{opacity:1!important;transform:none!important}' });
@@ -435,6 +470,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await ts.close();
 
   // Google Fonts blocked: page still renders, no page errors, nothing but the font requests fail
+  step("Google Fonts blocked: page still renders, no page errors, nothing but ");
   const fb = await b.newContext({ viewport: { width: 1000, height: 800 } }); const fbp = await fb.newPage();
   const failed = [], consoleErrs = [];
   fbp.on('pageerror', e => consoleErrs.push(e.message));
@@ -449,6 +485,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   await fb.close();
 
   // content-visibility:auto sections: anchor jumps land under the sticky nav and scroll-spy follows
+  step("content-visibility:auto sections: anchor jumps land under the sticky n");
   for (const w of [360, 1000, 1280]) {
     const cp = await b.newPage({ viewport: { width: w, height: 800 } });
     await cp.goto(url);
@@ -464,6 +501,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   }
 
   // back to top, shortcuts dialog, heading focus on anchor jumps, footer date
+  step("back to top, shortcuts dialog, heading focus on anchor jumps, footer d");
   {
     const kp = await open();
     assert(await kp.$eval('#toTop', e => e.hidden), 'back-to-top hidden on the hero');
@@ -530,6 +568,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   }
 
   // hero roles: data-driven, stable sr label, hover pauses typing
+  step("hero roles: data-driven, stable sr label, hover pauses typing");
   {
     const hp = await open();
     assert.equal(await hp.$eval('#typed', e => e.getAttribute('aria-hidden')), 'true', 'typed text hidden from AT');
@@ -545,6 +584,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   }
 
   // 200% zoom equivalent (640px viewport, 2x text): no horizontal overflow, no text past the viewport
+  step("200% zoom equivalent (640px viewport, 2x text): no horizontal overflow");
   {
     const zc = await b.newContext({ viewport: { width: 640, height: 800 } }); const zp = await zc.newPage();
     await zp.goto(url);
@@ -558,6 +598,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   }
 
   // skills search highlights the matched text and keeps labels intact
+  step("skills search highlights the matched text and keeps labels intact");
   {
     const sp = await open('#skills');
     await sp.fill('.sk-q', 'rea');
@@ -572,11 +613,16 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
   }
 
   // deep link
+  step("deep link");
   p = await open('#project-sn2');
   assert(await p.isVisible('#shipModal'), 'deep link opens dialog');
   await p.close();
 
+  step('page errors across all sections');
   assert.deepEqual(errors, [], 'no page errors');
   await b.close();
-  console.log('all checks passed');
-})().catch(e => { console.error(e.message); process.exit(1); });
+  console.log(`all checks passed (${sections.length} sections)`);
+})().catch(e => {
+  console.error(`FAILED in section ${sections.length}: ${section}\n${e.message}`);
+  process.exit(1);
+});

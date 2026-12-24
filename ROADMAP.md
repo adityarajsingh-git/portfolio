@@ -130,7 +130,7 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Contact topic choice survives reload (sessionStorage) and is reflected in the URL hash (`#contact-roles|project|chat`; a hash link wins over the stored choice).
 - [x] Skills search highlights the matched text in each chip (`<mark>`).
 - [x] Experience: Show/Hide all details button on phones (desktop always shows every entry, so no button there).
-- [ ] Check suite split: `scripts/check.js` grouped into named sections with a failing-section summary.
+- [x] Browser check reports which named section failed (each top-level comment in `scripts/check.js` is a step; failure prints `FAILED in section N: <name>`, success prints the section count). Running one section alone is not supported: sections share page state.
 
 ## Shipped
 - Dark/light theme with persisted choice
