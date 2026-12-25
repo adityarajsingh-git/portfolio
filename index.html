@@ -107,9 +107,9 @@ h1{font-family:var(--disp);font-weight:800;color:var(--ink);font-size:clamp(2.4r
 
 section{padding:clamp(48px,9vh,96px) 0;scroll-margin-top:72px}
 #work,#experience,#skills{content-visibility:auto}
-#work{contain-intrinsic-size:auto calc(1485px - 2*clamp(48px,9vh,96px))}#experience{contain-intrinsic-size:auto calc(1269px - 2*clamp(48px,9vh,96px))}#skills{contain-intrinsic-size:auto calc(1124px - 2*clamp(48px,9vh,96px))}
-@media(min-width:641px){#work{contain-intrinsic-size:auto calc(940px - 2*clamp(48px,9vh,96px))}#experience{contain-intrinsic-size:auto calc(1121px - 2*clamp(48px,9vh,96px))}#skills{contain-intrinsic-size:auto calc(974px - 2*clamp(48px,9vh,96px))}}
-@media(min-width:1100px){#work{contain-intrinsic-size:auto calc(704px - 2*clamp(48px,9vh,96px))}#experience{contain-intrinsic-size:auto calc(1263px - 2*clamp(48px,9vh,96px))}#skills{contain-intrinsic-size:auto calc(982px - 2*clamp(48px,9vh,96px))}}
+#work{contain-intrinsic-size:auto calc(1701px - 2*clamp(48px,9vh,96px))}#experience{contain-intrinsic-size:auto calc(1269px - 2*clamp(48px,9vh,96px))}#skills{contain-intrinsic-size:auto calc(1124px - 2*clamp(48px,9vh,96px))}
+@media(min-width:641px){#work{contain-intrinsic-size:auto calc(1040px - 2*clamp(48px,9vh,96px))}#experience{contain-intrinsic-size:auto calc(1121px - 2*clamp(48px,9vh,96px))}#skills{contain-intrinsic-size:auto calc(974px - 2*clamp(48px,9vh,96px))}}
+@media(min-width:1100px){#work{contain-intrinsic-size:auto calc(752px - 2*clamp(48px,9vh,96px))}#experience{contain-intrinsic-size:auto calc(1263px - 2*clamp(48px,9vh,96px))}#skills{contain-intrinsic-size:auto calc(982px - 2*clamp(48px,9vh,96px))}}
 .band{background:var(--band)}
 .sec-eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:var(--amber-t);margin-bottom:10px}
 h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6rem,4vw,2.8rem);letter-spacing:-1px;margin-bottom:8px}
@@ -229,6 +229,12 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .sk-tabs button[aria-selected="true"],.sk-tabs button[aria-pressed="true"]{color:var(--amber-t);border-color:var(--amber);background:var(--glassbg)}
 .sk-tabs.topics{justify-content:center;margin:0 0 18px}
 .sk-g[hidden],.chip[hidden]{display:none}
+.card[hidden]{display:none}
+.wk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.wk-tabs button{font:inherit;font-family:var(--mono);font-size:.74rem;color:var(--dim);background:none;border:1px solid var(--edge);border-radius:999px;padding:6px 14px;cursor:pointer}
+.wk-tabs button:hover{color:var(--amber-t);border-color:var(--amber)}
+.wk-tabs button[aria-pressed="true"]{color:var(--amber-t);border-color:var(--amber);background:var(--glassbg)}
+.wk-note{font-family:var(--mono);font-size:.74rem;color:var(--dim);min-height:1.2em;margin:0 0 14px}
 .sk-q{display:block;width:min(320px,100%);font:inherit;font-family:var(--mono);font-size:.78rem;color:var(--ink);background:var(--glassbg);border:1px solid var(--edge);border-radius:999px;padding:8px 16px;margin:0 0 10px}
 .sk-q:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .sk-note{font-family:var(--mono);font-size:.74rem;color:var(--dim);min-height:1.2em;margin:0 0 14px}
@@ -381,12 +387,13 @@ html.still .m-live{opacity:1;transform:none;transition:none}
 
 /* ── print: clean ink-on-paper, single column ── */
 @media (forced-colors:active){
-  .glass,.card,.btn,.sk-tabs button,.chip,.x-tog,.copy-mail,.sk-used button{border:1px solid CanvasText}
-  .sk-tabs button[aria-selected="true"],.sk-tabs button[aria-pressed="true"],button.chip[aria-pressed="true"]{border-width:3px;forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .glass,.card,.btn,.sk-tabs button,.chip,.x-tog,.copy-mail,.sk-used button,.wk-tabs button{border:1px solid CanvasText}
+  .sk-tabs button[aria-selected="true"],.sk-tabs button[aria-pressed="true"],.wk-tabs button[aria-pressed="true"],button.chip[aria-pressed="true"]{border-width:3px;forced-color-adjust:none;background:Highlight;color:HighlightText}
   .typeline .typed{forced-color-adjust:none;background:none;-webkit-text-fill-color:currentColor;color:CanvasText}
   :focus-visible{outline:3px solid Highlight;outline-offset:2px}
 }
 @media print{
+  #work .card[hidden]{display:flex!important}
 #work,#experience,#skills{content-visibility:visible}
   html[data-theme]{--bg:#fff;--ink:#000;--text:#222;--dim:#555;--edge:#999;--edge-soft:#ccc;--glassbg:none;--shadow:none;--band:none}
   nav,.aurora,#progress,.h-anchor,.cur-ring,.cube,.marquee,.cta,.device-area,.ring-stage,.kiosk,#copyMail,.modal,.skip,.to-top,.f button,dialog.keys{display:none!important}
@@ -396,7 +403,7 @@ html.still .m-live{opacity:1;transform:none;transition:none}
   header{min-height:0;padding-block:0}
   .stats{grid-template-columns:repeat(4,1fr);margin-top:20px}
   .stat{padding:10px 12px}
-  #showcase3d,.secnum,.ring-hint,.sk-tabs,.sk-q,.sk-note,.sk-used,.socials .btn-glow{display:none!important}
+  #showcase3d,.secnum,.ring-hint,.wk-tabs,.wk-note,.sk-tabs,.sk-q,.sk-note,.sk-used,.socials .btn-glow{display:none!important}
   .contact-card{padding:0}
   .contact-card p{margin-bottom:6px}
   .contact-card [style]{margin-top:8px!important}
@@ -885,6 +892,39 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
   }
 }
 
+</script>
+<script>
+/* work filter: tech chips built from each card's .stack line (absent without JS, so every card shows);
+   URL mirrors the choice as #work?tech=React via replaceState; a deep link matches a tech name case-insensitively */
+{
+  const sec = document.getElementById('work'), cards = sec && [...sec.querySelectorAll('.card')], sub = sec && sec.querySelector('.sub');
+  if (cards && cards.length && sub) {
+    const techOf = c => { const s = c.querySelector('.stack'); return s ? s.textContent.split('·').map(t => t.trim()).filter(t => t && !/^team of/i.test(t)) : []; };
+    const techs = [...new Set(cards.flatMap(techOf))];
+    const bar = document.createElement('div'), note = document.createElement('p');
+    bar.className = 'wk-tabs'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Filter projects by tech');
+    note.className = 'wk-note'; note.setAttribute('role', 'status');
+    const btns = ['All', ...techs].map(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; return b; });
+    bar.append(...btns); sub.after(bar, note);
+    let cur = '';
+    const apply = announce => {
+      let n = 0;
+      cards.forEach(c => { const on = !cur || techOf(c).some(t => t.toLowerCase() === cur.toLowerCase()); c.hidden = !on; if (on) n++; });
+      btns.forEach((b, i) => b.setAttribute('aria-pressed', i ? !!cur && b.textContent.toLowerCase() === cur.toLowerCase() : !cur));
+      if (announce) note.textContent = !cur ? 'Showing all projects.' : n ? n + (n === 1 ? ' project uses ' : ' projects use ') + cur + '.' : 'No project uses "' + cur + '".';
+    };
+    const sync = () => history.replaceState(history.state, '', cur ? '#work?tech=' + encodeURIComponent(cur) : '#work');
+    btns.forEach((b, i) => b.addEventListener('click', () => { cur = i && cur.toLowerCase() !== b.textContent.toLowerCase() ? b.textContent : ''; apply(true); sync(); }));
+    const fromHash = () => {
+      const m = /^#work\?tech=(.*)$/.exec(location.hash); if (!m) return;
+      try { cur = decodeURIComponent(m[1]).trim().slice(0, 60); } catch (e) { return; }
+      const hit = techs.find(t => t.toLowerCase() === cur.toLowerCase()); if (hit) cur = hit;
+      apply(true); sec.scrollIntoView();
+    };
+    addEventListener('hashchange', fromHash);
+    apply(false); fromHash();
+  }
+}
 </script>
 <script>
 /* skills filter: tab list built from the groups (hidden in HTML, so no-JS shows everything) */

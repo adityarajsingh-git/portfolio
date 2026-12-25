@@ -166,7 +166,9 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 - [x] Target heading briefly flashes after a jump from the evidence panel, the palette (Role / Used in) and nav/anchor links (`pfLand` helper, `.landed` class; static tint instead of animation under reduced motion or pause-animations); covered by `scripts/check.js`.
 
 ## Next ideas (refresh 2026-12-24, part 7)
-- [ ] Work section can be filtered by tech tag (chips above the grid, URL hash `#work?tech=React`), with an empty state and a result count announcement.
+- [x] Work section can be filtered by tech tag (chips above the grid built from each card's stack line, URL hash `#work?tech=React`, unknown tech shows an empty-state note, count announced via `role=status`; hidden without JS and in print; covered by `scripts/check.js`).
 - [ ] Experience section can be filtered by skill, reusing the skills evidence matcher.
 - [ ] Palette "Tech:" results for non-clickable cards scroll to the card with the landing flash instead of being omitted.
 - [ ] Browser check split so a single section can run by name (needs state-independent sections).
+- [ ] Browser check section 8 ("anchor visible on focus") fails on current Chrome even without the work filter; investigate the focus-visible/opacity timing.
+- [ ] Light theme visually checked for the work filter chips. (owner: needs eyes)

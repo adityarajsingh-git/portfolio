@@ -289,6 +289,40 @@ const step = name => { section = name; sections.push(name); };
   assert.equal(await np.$$eval('.sk-g', g => g.filter(x => x.offsetParent).length), 3, 'all groups visible without JS');
   await nj.close();
 
+  // work filter: tech chips narrow the cards, count is announced, URL mirrors the choice, deep link works
+  step("work filter: tech chips, count, URL hash, deep link, print shows all");
+  const wp = await open();
+  const shown = () => wp.$$eval('#work .card', c => c.filter(x => !x.hidden && x.offsetParent).map(x => x.querySelector('h3').textContent));
+  assert.equal((await shown()).length, 4, 'all four cards at first');
+  assert(!(await wp.$$eval('.wk-tabs button', bs => bs.some(x => /team of/i.test(x.textContent)))), 'team size is not a tech chip');
+  await wp.click('.wk-tabs button:text-is("TypeScript")');
+  assert.deepEqual(await shown(), ['DualMind'], 'TypeScript narrows to DualMind');
+  assert.equal(await wp.getAttribute('.wk-tabs button:text-is("TypeScript")', 'aria-pressed'), 'true');
+  assert.equal(await wp.textContent('.wk-note'), '1 project uses TypeScript.');
+  assert.equal(await wp.evaluate(() => location.hash), '#work?tech=TypeScript');
+  await wp.click('.wk-tabs button:text-is("TypeScript")');
+  assert.equal((await shown()).length, 4, 'second click clears');
+  assert.equal(await wp.textContent('.wk-note'), 'Showing all projects.');
+  await wp.click('.wk-tabs button:text-is("React")'); await wp.click('.wk-tabs button:text-is("All")');
+  assert.equal((await shown()).length, 4, 'All resets');
+  await wp.evaluate(() => { location.hash = '#work?tech=nope'; });
+  await wp.waitForFunction(() => document.querySelector('.wk-note').textContent.startsWith('No project uses'));
+  assert.equal((await shown()).length, 0, 'unknown tech shows nothing, with the note');
+  await wp.evaluate(() => { location.hash = '#work?tech=java'; });
+  await wp.waitForFunction(() => document.querySelector('.wk-note').textContent.startsWith('1 project uses Java'));
+  assert.deepEqual(await shown(), ['Docprime App'], 'deep link is case-insensitive');
+  await wp.emulateMedia({ media: 'print' });
+  assert.equal(await wp.$$eval('#work .card', c => c.filter(x => x.offsetParent).length), 4, 'print shows every card');
+  assert(!(await wp.isVisible('.wk-tabs')), 'filter hidden in print');
+  await wp.close();
+  const wd = await open('#work?tech=React'); // deep link on load
+  assert.deepEqual(await wd.$$eval('#work .card', c => c.filter(x => !x.hidden).map(x => x.querySelector('h3').textContent)), ['StudyNotion v2'], 'load-time deep link');
+  await wd.close();
+  const wj = await b.newContext({ javaScriptEnabled: false }); const wjp = await wj.newPage();
+  await wjp.goto(url);
+  assert.equal(await wjp.$$eval('#work .card', c => c.filter(x => x.offsetParent).length), 4, 'no JS: all cards, no chips');
+  await wj.close();
+
   // experience: collapses on narrow screens (newest open), toggle announces state, print shows all bullets
   step("experience: collapses on narrow screens (newest open), toggle announce");
   p = await open();
