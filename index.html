@@ -212,6 +212,8 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .x-tog{display:none;font:inherit;font-family:var(--mono);font-size:.74rem;color:var(--amber-t);background:none;border:1px solid var(--edge);border-radius:999px;padding:6px 14px;margin-top:4px;cursor:pointer}
 .x-tog:hover{border-color:var(--amber)}
 .x-all{margin:0 0 12px}
+.xf-sel{font:inherit;font-family:var(--mono);font-size:.74rem;color:var(--amber-t);background:var(--bg);border:1px solid var(--edge);border-radius:999px;padding:6px 12px;max-width:100%}
+.xf-sel:hover{border-color:var(--amber)}
 /* desktop: experience reads as a timeline (one column, vertical rail, a dot per role); phones and tablets keep the card grid */
 @media screen and (min-width:1100px){.xgrid{display:block;position:relative;max-width:900px;margin:0 auto;padding-left:44px}
 .xgrid::before{content:"";position:absolute;left:11px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--amber),var(--edge))}
@@ -230,6 +232,7 @@ h2{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:clamp(1.6r
 .sk-tabs.topics{justify-content:center;margin:0 0 18px}
 .sk-g[hidden],.chip[hidden]{display:none}
 .card[hidden]{display:none}
+.xrow[hidden]{display:none}
 .wk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .wk-tabs button{font:inherit;font-family:var(--mono);font-size:.74rem;color:var(--dim);background:none;border:1px solid var(--edge);border-radius:999px;padding:6px 14px;cursor:pointer}
 .wk-tabs button:hover{color:var(--amber-t);border-color:var(--amber)}
@@ -394,6 +397,7 @@ html.still .m-live{opacity:1;transform:none;transition:none}
 }
 @media print{
   #work .card[hidden]{display:flex!important}
+  .xrow[hidden]{display:block!important}
 #work,#experience,#skills{content-visibility:visible}
   html[data-theme]{--bg:#fff;--ink:#000;--text:#222;--dim:#555;--edge:#999;--edge-soft:#ccc;--glassbg:none;--shadow:none;--band:none}
   nav,.aurora,#progress,.h-anchor,.cur-ring,.cube,.marquee,.cta,.device-area,.ring-stage,.kiosk,#copyMail,.modal,.skip,.to-top,.f button,dialog.keys{display:none!important}
@@ -922,6 +926,7 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
       apply(true); sec.scrollIntoView();
     };
     addEventListener('hashchange', fromHash);
+    window.pfWorkReset = () => { cur = ''; apply(true); sync(); };
     apply(false); fromHash();
   }
 }
@@ -1043,6 +1048,7 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
       return out;
     };
     window.pfSkillWhere = where;
+    window.pfSkillHas = has; window.pfSkillNames = names;
     chips.forEach(c => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = c.className; b.hidden = c.hidden; b.dataset.t = c.dataset.t || '';
@@ -1092,6 +1098,36 @@ xBtn.addEventListener('click', () => { const open = xBtn.dataset.open !== 'true'
 xBtn.setAttribute('aria-controls', xAll.map(x => x.b.getAttribute('aria-controls')).join(' '));
 if (xGrid && xAll.length) { xGrid.before(xBtn); syncAll(); }
 
+</script>
+<script>
+/* experience filter: a native select of the skills on the page; a role stays if its text mentions the skill (matcher shared with the
+   skills evidence panel); URL mirrors it as #experience?skill=React; unknown skill shows an empty-state note */
+{
+  const sec = document.getElementById('experience'), rows = sec && [...sec.querySelectorAll('.xrow')], sub = sec && sec.querySelector('.sub');
+  if (rows && rows.length && sub && window.pfSkillHas) {
+    const names = window.pfSkillNames.slice().sort((a, b) => a.localeCompare(b));
+    const bar = document.createElement('div'), lab = document.createElement('label'), sel = document.createElement('select'), note = document.createElement('p');
+    bar.className = 'wk-tabs xf'; lab.htmlFor = sel.id = 'xfSel'; lab.textContent = 'Filter roles by skill'; lab.className = 'sr-only';
+    sel.className = 'xf-sel'; note.className = 'wk-note'; note.setAttribute('role', 'status');
+    sel.append(new Option('All skills', ''), ...names.map(n => new Option(n, n)));
+    bar.append(lab, sel); sub.after(bar, note);
+    let cur = '';
+    const apply = announce => {
+      const k = rows.filter(r => { const on = !cur || window.pfSkillHas(r.textContent, cur); r.hidden = !on; return on; }).length;
+      sel.value = names.includes(cur) ? cur : '';
+      if (announce) note.textContent = !cur ? 'Showing all roles.' : k ? k + (k === 1 ? ' role mentions ' : ' roles mention ') + cur + '.' : 'No role mentions "' + cur + '".';
+    };
+    sel.addEventListener('change', () => { cur = sel.value; apply(true); history.replaceState(history.state, '', cur ? '#experience?skill=' + encodeURIComponent(cur) : '#experience'); });
+    const fromHash = () => {
+      const m = /^#experience\?skill=(.*)$/.exec(location.hash); if (!m) return;
+      try { cur = decodeURIComponent(m[1]).trim().slice(0, 60); } catch (e) { return; }
+      cur = names.find(n => n.toLowerCase() === cur.toLowerCase()) || cur;
+      apply(true); sec.scrollIntoView();
+    };
+    addEventListener('hashchange', fromHash);
+    apply(false); fromHash();
+  }
+}
 </script>
 <script>
 /* scroll-spy */
@@ -1360,9 +1396,13 @@ document.addEventListener('click', ev => {
         } });
       });
       /* project tech tags (the card's .stack line) open that project; typed-only */
-      document.querySelectorAll('.card.launch').forEach(c => {
-        const s = c.querySelector('.stack'), h = c.querySelector('h3').textContent;
-        if (s) s.textContent.split('·').map(t => t.trim()).filter(Boolean).forEach(t => cmds.push({ l: 'Tech: ' + t + ' — ' + h, k: 'project', q: 1, run: () => openShip(c.dataset.project, true) }));
+      /* cards without a dialog (confidential work) scroll to the card with the landing flash instead; a hidden card means the work filter is on, so reset it first */
+      document.querySelectorAll('#work .card').forEach(c => {
+        const s = c.querySelector('.stack'), h = c.querySelector('h3').textContent, go = c.classList.contains('launch');
+        if (s) s.textContent.split('·').map(t => t.trim()).filter(t => t && !/^team of/i.test(t)).forEach(t => cmds.push({ l: 'Tech: ' + t + ' — ' + h, k: 'project', q: 1, run: go ? () => openShip(c.dataset.project, true) : () => {
+          if (c.hidden && window.pfWorkReset) window.pfWorkReset();
+          pfLand(c.querySelector('h3'));
+        } }));
       });
       document.querySelectorAll('.xrow').forEach(r => cmds.push({ l: 'Role: ' + r.querySelector('h3').textContent + ' · ' + r.querySelector('.org').textContent, k: 'experience', q: 1, run: () => {
         const t = r.querySelector('.x-tog'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click();

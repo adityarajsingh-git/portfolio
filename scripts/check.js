@@ -789,6 +789,46 @@ const step = name => { section = name; sections.push(name); };
   await p.close();
 
   // palette: skills and roles are searchable
+  step("experience filter by skill and palette Tech for non-clickable cards");
+  const xfp = await open();
+  const xshown = () => xfp.$$eval('.xrow', r => r.filter(x => !x.hidden).map(x => x.querySelector('.org').textContent));
+  assert.equal((await xshown()).length, 3, 'all roles at first');
+  await xfp.selectOption('#xfSel', 'TypeScript');
+  const xts = await xshown();
+  assert(xts.length >= 1 && xts.length < 3, 'TypeScript narrows the roles: ' + xts);
+  assert.match(await xfp.textContent('#experience .wk-note'), /^\d roles? mentions? TypeScript\.$/);
+  assert.equal(await xfp.evaluate(() => location.hash), '#experience?skill=TypeScript');
+  await xfp.selectOption('#xfSel', '');
+  assert.equal((await xshown()).length, 3, 'All skills resets');
+  await xfp.evaluate(() => { location.hash = '#experience?skill=nope'; });
+  await xfp.waitForFunction(() => document.querySelector('#experience .wk-note').textContent.startsWith('No role mentions'));
+  assert.equal((await xshown()).length, 0, 'unknown skill shows the empty-state note');
+  await xfp.evaluate(() => { location.hash = '#experience?skill=typescript'; });
+  await xfp.waitForFunction(() => document.querySelector('#xfSel').value === 'TypeScript');
+  assert.deepEqual(await xshown(), xts, 'deep link is case-insensitive');
+  await xfp.emulateMedia({ media: 'print' });
+  assert.equal(await xfp.$$eval('.xrow', r => r.filter(x => x.offsetParent).length), 3, 'print shows every role');
+  assert(!(await xfp.isVisible('#xfSel')), 'experience filter hidden in print');
+  await xfp.close();
+  const xd = await open('#experience?skill=React'); // deep link on load
+  assert.equal(await xd.inputValue('#xfSel'), 'React', 'load-time deep link selects the skill');
+  await xd.close();
+  // a confidential card has no dialog: its Tech result scrolls to the card even when the work filter hides it
+  const ntp = await open('#work?tech=React');
+  const nonLaunch = await ntp.$eval('#work .card:not(.launch) .stack', e => e.textContent.split('·').map(t => t.trim()).find(t => t && !/^team of/i.test(t)));
+  const nlTitle = await ntp.$eval('#work .card:not(.launch) h3', e => e.textContent);
+  await ntp.keyboard.press('Control+k');
+  await ntp.fill('#palIn', 'tech ' + nonLaunch);
+  const opts = await ntp.$$eval('#palList [role=option]', o => o.map(x => x.textContent));
+  const want = opts.findIndex(t => t.startsWith('Tech: ' + nonLaunch + ' — ' + nlTitle));
+  assert(want >= 0, 'non-clickable card is listed: ' + opts);
+  for (let i = 0; i < want; i++) await ntp.keyboard.press('ArrowDown');
+  await ntp.keyboard.press('Enter'); await ntp.waitForTimeout(500);
+  assert(!(await ntp.isVisible('#shipModal')), 'no dialog for a card without one');
+  assert.equal(await ntp.evaluate(() => document.activeElement.textContent), nlTitle, 'focus lands on the card heading');
+  assert.equal(await ntp.$$eval('#work .card', c => c.filter(x => !x.hidden).length), 4, 'work filter was reset so the card is visible');
+  await ntp.close();
+
   step("palette: skills and roles are searchable");
   p = await open();
   await p.keyboard.press('Control+k');

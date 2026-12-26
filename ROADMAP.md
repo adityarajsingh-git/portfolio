@@ -167,8 +167,10 @@ Single-page portfolio (`index.html`, no build step). Gate: `npx --yes html-valid
 
 ## Next ideas (refresh 2026-12-24, part 7)
 - [x] Work section can be filtered by tech tag (chips above the grid built from each card's stack line, URL hash `#work?tech=React`, unknown tech shows an empty-state note, count announced via `role=status`; hidden without JS and in print; covered by `scripts/check.js`).
-- [ ] Experience section can be filtered by skill, reusing the skills evidence matcher.
-- [ ] Palette "Tech:" results for non-clickable cards scroll to the card with the landing flash instead of being omitted.
+- [x] Experience section can be filtered by skill (native select built from the skill chips, same matcher as the evidence panel, `#experience?skill=React` deep link, count/empty note via `role=status`, hidden in print where every role prints; covered by `scripts/check.js`).
+- [x] Palette "Tech:" results for non-clickable cards scroll to the card with the landing flash (resetting the work filter if it hides the card) instead of being omitted; covered by `scripts/check.js`.
 - [ ] Browser check split so a single section can run by name (needs state-independent sections).
-- [ ] Browser check section 8 ("anchor visible on focus") fails on current Chrome even without the work filter; investigate the focus-visible/opacity timing.
+- [x] Browser check section 8 ("anchor visible on focus") passes again on current Chrome (full run: 49 sections green); no change needed.
 - [ ] Light theme visually checked for the work filter chips. (owner: needs eyes)
+- [ ] Light theme visually checked for the experience skill select. (owner: needs eyes)
+- [ ] Experience filter and work filter combine into one "filter by skill" control across both sections.
